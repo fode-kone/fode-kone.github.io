@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetGuard · Supervision réseau</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#060e17;--panel:#0d1926;--line:#253544;--muted:#a2b6cb;--a:#79e6c1;--b:#ffbc65;--c:#ff7f80}
+body{margin:0 auto;max-width:1536px;background:var(--bg);color:#edf4ff;font:15px/1.45 'Segoe UI',sans-serif;padding:0 4vw 40px}
+header,.row,.tools,.legend,.bar,button,.mark{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+.mark{font-size:23px;letter-spacing:-.8px;font-weight:650;gap:9px}
+small,.eyebrow,time{color:var(--muted);font:12px/1.4 Consolas,monospace}
+.eyebrow{letter-spacing:1.6px;text-transform:uppercase;color:var(--a)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3vw,40px);font-weight:550;letter-spacing:-1.3px;line-height:1.25}
+h2{font-size:17px;font-weight:600;letter-spacing:-.35px}
+p{color:var(--muted);font-size:14px}
+.lead{padding:27px 0 23px;flex-wrap:wrap}
+.lead p{margin-top:5px}
+button{color:inherit;background:#16273a;border:1px solid #34485c;border-radius:7px;cursor:pointer;padding:9px 14px;font:550 14px 'Segoe UI',sans-serif;gap:8px;justify-content:center;min-height:40px}
+button:hover{border-color:var(--a)}
+.solid{background:var(--a);color:#09221e;border-color:transparent}
+.solid:hover{background:#aaffdf}
+button:disabled{opacity:.55;cursor:default}
+.grid{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(325px,1fr);gap:18px}
+section,aside{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+section{display:flex;flex-direction:column}
+.head{padding:17px 22px;border-bottom:1px solid var(--line)}
+.legend{font-size:12px;color:#bfccdb;flex-wrap:wrap}
+.legend span:before,.status:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a);margin-right:6px;vertical-align:2px}
+.legend span:nth-child(2):before,.warn:before{background:var(--b)}
+.legend span:last-child:before,.err:before{background:var(--c)}
+#graph{background:radial-gradient(#253245 1px,transparent 1px) 0 0/19px 19px,radial-gradient(ellipse at center,#122539,#0a1421 80%);display:grid;place-items:center;flex:1}
+svg{display:block}
+#graph svg{width:100%;max-height:490px}
+.node{cursor:pointer;outline:none}
+.node:is(:hover,:focus-visible) rect{stroke:white}
+.moving{animation:move 3s linear infinite}
+@keyframes move{to{stroke-dashoffset:-80}}
+@media(prefers-reduced-motion:reduce){.moving{animation:none}}
+.bar{border-top:1px solid var(--line);padding:16px 21px}
+.bar button{min-width:100px}
+input{flex:1;min-width:30px;accent-color:var(--a);cursor:pointer}
+time{font-size:15px;color:#f1f5ff}
+.pad{padding:21px}
+#name{font-size:24px}
+#summary{padding:14px 0 4px;line-height:1.55}
+.status{color:var(--a);font-size:13px;font-weight:600}
+.warn{color:var(--b)}.err{color:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 13px;border-block:1px solid var(--line);padding:16px 0}
+.stats strong{display:block;font:550 clamp(19px,1.8vw,25px) 'Segoe UI',sans-serif;letter-spacing:-.9px}
+#chart{margin:7px 0 16px}
+#chart svg{width:100%}
+#ack{width:100%}
+#history{margin-top:18px}
+.entry{display:grid;align-items:center;grid-template-columns:100px 150px 1fr 30px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:transparent;border-radius:0;padding:13px 22px;font-size:14px}
+.entry:hover{background:#172a3d}
+.entry span{font-weight:400;color:#c5d5e5}
+#history .head{border:none}
+footer{padding:17px 0;line-height:1.6;color:var(--muted);font-size:13px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.entry{grid-template-columns:70px 115px 1fr 15px}.lead{padding:16px 0}#chart svg{max-height:155px}}
+@media(max-width:650px){body{padding:0 12px 20px}header{height:59px}header small{font-size:10px}.mark{font-size:19px}.head,.pad,.bar{padding:13px}.head{flex-wrap:wrap}.legend{gap:9px;font-size:11px}.entry{grid-template-columns:60px 1fr 16px;padding:12px 14px;row-gap:2px}.entry span{grid-row:2;grid-column:2/4}.bar{gap:7px}.bar button{min-width:75px;padding:6px}.bar small{display:none}.tools{gap:9px}#graph svg{max-height:none}.lead p{font-size:13px}.grid{gap:12px}#history{margin-top:12px}}
+</style></head>
+<body>
+<header><div class="mark"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="#79e6c1" stroke-width="2.3" stroke-linejoin="round"><path d="M16 2L29 7V17Q27 25 16 30Q5 25 3 17V7Z"/><path d="M3 16H11L14 10L18 22L21 16H29"/></svg> NetGuard</div><small>SIMULATION &nbsp; / &nbsp; 30 MIN</small></header>
+<main>
+<div class="row lead"><div><div class="eyebrow">Exploitation · Toulouse</div><h1>Supervision réseau</h1><p>Rejouez un incident et sélectionnez un équipement pour examiner ses mesures.</p></div>
+<div class="tools"><button id="restart">↺ &nbsp;Recommencer</button><button id="save"><svg width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M8 1V12M4 8L8 12L12 8M2 12V16H15V12"/></svg>Exporter CSV</button></div></div>
+<div class="grid"><section><div class="row head"><h2>Carte du site</h2><div class="legend" id="legend"></div></div>
+<div id="graph"></div>
+<div class="bar"><button id="play" class="solid">▶ Lire</button><small>09:00</small><input type="range" min="0" max="30" value="15" aria-label="Minute de la simulation"><time id="clock">09:15</time><small>09:30</small></div></section>
+<aside><div class="head row"><h2>Diagnostic</h2><small id="id"></small></div><div class="pad">
+<div class="row"><h2 id="name"></h2><div class="status" id="state"></div></div><p id="summary"></p>
+<div class="stats"><div><p>Latence</p><strong id="rt"></strong></div><div><p>Perte</p><strong id="loss"></strong></div><div title="Part des observations avec réponse"><p>Disponibilité</p><strong id="up"></strong></div></div>
+<div class="row"><h2>Perte de paquets</h2><small>Seuil ≥ 5 %</small></div>
+<div id="chart"></div><button id="ack"></button></div></aside></div>
+<section id="history"><div class="row head"><h2>Journal des événements</h2><small id="count"></small></div><div id="events"></div></section>
+<footer>Exercice local · Données fictives · Une observation par minute et par équipement. La disponibilité est la part des observations avec réponse depuis 09:00. Le CSV reprend les mesures et événements jusqu’à la minute affichée. Revenir en arrière annule les acquittements ultérieurs. Fermer la page efface la session.</footer>
+</main><script>
+'use strict';
+const q=s=>document.querySelector(s), set=(id,v)=>q('#'+id).textContent=v;
+const labels=['Normal','Dégradé','Hors ligne'], colors=['#79e6c1','#ffbc65','#ff7f80'];
+const nodes=['Routeur','Accès A','Accès B','API','Web','Stockage','Bureau','Base SQL','Cache'];
+const parentOf=[-1,0,0,1,1,2,2,3,4],col=[2,1,3,.5,1.5,2.5,3.5,.5,1.5],row=[0,1,1,2,2,2,2,3,3];
+const time=t=>'09:'+String(t).padStart(2,'0');
+let minute=15,selected=1,acks=[],timer=null;
+function sample(i,t){
+ const jitter=(t*7+i*13)%11;
+ const affected=[1,3,4,7,8].includes(i),start=i===1?10:12;
+ let loss=0,rtt=6+jitter;
+ if(affected&&t>=start&&t<=20){
+  loss=(i===1?26:9)+jitter;rtt=94+3*jitter;
+  if([3,7].includes(i)&&t>=14&&t<=17){loss=100;rtt=null}
+ }
+ return {loss,rtt,state:loss===100?2:loss>=5?1:0};
+}
+function sequence(i){return Array.from({length:minute+1},(_,t)=>sample(i,t))}
+function journal(){
+ const events=[];
+ nodes.forEach((name,i)=>{
+  let old=0;
+  sequence(i).forEach(({state},t)=>{
+   if(state!==old)events.push({t,i,msg:state?labels[state]:'Retour à la normale'});
+   old=state;
+  })
+ });
+ return events.concat(acks).sort((a,b)=>b.t-a.t||Number(!!b.ack)-Number(!!a.ack))
+}
+function pause(){clearInterval(timer);timer=null;set('play',minute===30?'▶ Rejouer':'▶ Lire')}
+function inspect(i){selected=i;pause();render();if(innerWidth<=950)q('aside').scrollIntoView({block:'nearest'})}
+function map(data){
+ const narrow=q('#graph').clientWidth<560,W=narrow?390:770,H=narrow?386:416,w=narrow?90:152,h=64;
+ const x=i=>W/4*col[i],y=i=>51+row[i]*(H-102)/3;
+ const paths=parentOf.map((a,i)=>{
+  if(a<0)return '';
+  const d='M'+x(a)+' '+y(a)+' V'+(y(a)+y(i))/2+' H'+x(i)+' V'+y(i);
+  return '<path d="'+d+'" stroke="#35526b" stroke-width="2.5"/><path class="moving" d="'+d+'" stroke="'+colors[data[i].state]+'" stroke-width="1.8" stroke-dasharray="6 14"/>';
+ }).join('');
+ const cards=nodes.map((name,i)=>{
+  const {loss,rtt,state}=data[i],color=colors[state],focus=selected===i;
+  const detail=state?loss+' % perdus':rtt+' ms';
+  return `<g transform="translate(${x(i)-w/2} ${y(i)-h/2})" data-node="${i}" class="node" role="button" tabindex="0" aria-label="${name}, ${labels[state]}" aria-pressed="${focus}">
+  ${focus?'<rect x="-3" y="-3" width="'+(w+6)+'" height="70" rx="11" fill="none" stroke="'+color+'" opacity=".65"/>':''}
+  <rect width="${w}" height="64" rx="9" stroke="${focus||state?color:'#456178'}" fill="${focus?'#26303a':'#0d1d2c'}"/>
+  ${narrow?'':`<g transform="translate(12 17)" fill="none" stroke="${color}" stroke-width="1.6"><rect width="28" height="13" rx="3"/><rect y="16" width="28" height="13" rx="3"/><path d="M5 6H9M5 22H9M20 6H23M20 22H23"/></g>`}
+  <circle cx="${w-10}" cy="10" r="3" fill="${color}"/>
+  <g text-anchor="${narrow?'middle':'start'}"><text x="${narrow?w/2:50}" y="27" fill="#fff" font-weight="600" font-size="${narrow?14:16}">${name}</text>
+  <text x="${narrow?w/2:50}" y="46" fill="${color}" font-size="${narrow?12:13}">${detail}</text></g></g>`
+ }).join('');
+ q('#graph').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Topologie logique"><g fill="none">${paths}</g>${cards}</svg>`;
+}
+function chart(rows){
+ const end=rows.length-1,points=rows.map(({loss},i)=>[12+290*i/30,93-.81*loss]);
+ const line=points.join(' '),[x,y]=points[end];
+ q('#chart').innerHTML=`<svg viewBox="0 0 345 118" aria-label="Évolution des pertes" role="img">
+ <g stroke="#324960"><path d="M12 12H302M12 52H302M12 93H302"/></g>
+ <path d="M12 89H302" stroke="#ffbc65" stroke-dasharray="4 3"/>
+ <polygon points="12,93 ${line} ${x},93" fill="#60d9ef" opacity=".14"/>
+ <polyline points="${line}" fill="none" stroke="#79d5fa" stroke-width="2"/>
+ <circle cx="${x}" cy="${y}" r="4" fill="white"/>
+ <g font-size="11" fill="#b5c8dd"><text x="309" y="15">100 %</text><text x="309" y="56">50 %</text><text x="309" y="96">0 %</text>
+ <text x="12" y="111">09:00</text><text x="143" y="111">09:15</text><text x="273" y="111">09:30</text></g></svg>`;
+}
+function render(){
+ const data=nodes.map((_,i)=>sample(i,minute)),rows=sequence(selected),{loss,rtt,state}=rows.at(-1),events=journal();
+ set('clock',time(minute));q('input').value=minute;
+ q('#legend').innerHTML=['OK','Dégradés','Hors ligne'].map((s,k)=>'<span>'+data.filter(d=>d.state===k).length+' '+s+'</span>').join('');
+ map(data);chart(rows);
+ set('id','ÉQUIPEMENT / 0'+(selected+1));set('name',nodes[selected]);set('state',labels[state]);q('#state').className='status '+['','warn','err'][state];
+ set('rt',rtt===null?'—':rtt+' ms');set('loss',loss+' %');
+ set('up',new Intl.NumberFormat('fr',{maximumFractionDigits:1}).format(100*rows.filter(r=>r.rtt!==null).length/rows.length)+' %');
+ const upstream=parentOf[selected];
+ set('summary',!state?'Pertes sous le seuil de 5 %. Aucune alerte en cours.':
+ upstream>=0&&data[upstream].state?'Le nœud amont « '+nodes[upstream]+' » est aussi en alerte. Comparer les heures de début avant de conclure sur la cause.':
+ 'La liaison amont répond normalement. Vérifier les autres nœuds de cette branche pour délimiter l’incident.');
+ const acked=events.find(e=>e.i===selected)?.ack;
+ q('#ack').disabled=!state||acked;q('#ack').className=state&&!acked?'solid':'';
+ set('ack',!state?'Aucune alerte':acked?'✓ Alerte acquittée':'Acquitter l’alerte');
+ set('count',events.length+' événements');
+ q('#events').innerHTML=events.map(e=>`<button class="entry" data-index="${e.i}"><time>${time(e.t)}</time>${nodes[e.i]}<span>${e.msg}</span>↗</button>`).join('')||'<p class="pad">Le premier événement est prévu à 09:10.</p>';
+}
+function seek(t){minute=t;acks=acks.filter(a=>a.t<=t);if(t===30)pause();render()}
+q('input').oninput=e=>{pause();seek(+e.target.value);pause()};
+q('#restart').onclick=()=>{selected=1;seek(0);pause()};
+q('#play').onclick=()=>{
+ if(timer)return pause();
+ if(minute===30)seek(0);
+ set('play','Ⅱ Pause');timer=setInterval(()=>seek(minute+1),1100)
+};
+q('#ack').onclick=()=>{pause();acks.push({i:selected,t:minute,msg:'Alerte acquittée',ack:true});render()};
+q('#events').onclick=e=>{const b=e.target.closest('button');if(b)inspect(+b.dataset.index)};
+q('#graph').onclick=e=>{const b=e.target.closest('.node');if(b)inspect(+b.dataset.node)};
+q('#graph').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();inspect(+e.target.dataset.node);q('[data-node="'+selected+'"]').focus({preventScroll:true})}};
+q('#save').onclick=()=>{
+ const events=journal().reverse(),lines=['minute;noeud;latence_ms;perte_pct;etat;evenements'];
+ for(let t=0;t<=minute;t++)nodes.forEach((node,i)=>{
+  const {rtt,loss,state}=sample(i,t);
+  lines.push([time(t),node,rtt,loss,labels[state],events.filter(e=>e.i===i&&e.t===t).map(e=>e.msg).join(' | ')].join(';'))
+ });
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='NetGuard-simulation-'+minute+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+window.onresize=render;
+render();
+</script></body></html>

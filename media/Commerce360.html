@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commerce360 · Pilotage retail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px "Segoe UI",sans-serif;color:#131b3d;background:#f5f6fb;--blue:#3547de;--gray:#646b84;--edge:#e0e3ef}nav,main{max-width:1360px;margin:auto;padding:0 4%}
+nav,.flex,header,.dates{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{height:74px}strong{font-size:24px;letter-spacing:-.05em;display:flex;align-items:center;gap:10px}strong b{color:var(--blue)}.top{background:white;border-bottom:1px solid var(--edge)}
+.tag{padding:5px 10px;background:#eef0ff;color:#4245a7;border-radius:20px;font-size:12px;font-weight:600}small,p,.dates{color:var(--gray);line-height:1.55}small{font-size:13px}header{margin:28px 0 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.8vw,40px);font-weight:650;letter-spacing:-.055em}h2{font-size:20px;letter-spacing:-.035em}button,select{cursor:pointer;background:white;font:600 14px "Segoe UI";color:inherit;border:1px solid #d5daea;border-radius:7px;padding:10px 12px}
+button{color:white;background:var(--blue);border-color:transparent}button:hover{background:#242fa8}select:hover{border-color:var(--blue)}
+.panel,.kpis{background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:0 3px 4px #33387b05}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+.kpis article{padding:20px 24px;border-right:1px solid var(--edge);font-size:14px;font-weight:500}.kpis article:last-child{border:0}.kpis b{display:block;font-size:clamp(26px,2.4vw,36px);letter-spacing:-.045em;margin:4px 0}
+.kpis article:first-child b{color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.panel{padding:23px}.cursor{font-size:15px;color:var(--blue);font-weight:600;min-height:23px;margin-top:8px}#chart{width:100%;height:207px;display:block;touch-action:pan-y}.dates{font-size:12px;margin:6px 1% 13px 46px;position:relative;height:18px}.dates span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.dates span:first-child{transform:none}.dates span:last-child{transform:translateX(-100%)}@media(max-width:600px){.dates span:nth-child(2){display:none}.dates span:nth-child(3){transform:translateX(-100%)}}.dashed{color:#8049bd}.primary{color:var(--blue)}#legend{display:flex;gap:14px;font-size:13px;font-weight:600;flex-wrap:wrap}
+#accuracy{font-size:13px;margin-top:12px}#shares{margin:20px 0}.meter{height:10px;background:#eeeefa;border-radius:6px;margin:7px 0 17px;overflow:hidden}.meter div{background:#3547de;border-radius:6px;height:100%}.share{font-size:14px}
+aside{background:#161c42;color:white;padding:18px;border-radius:9px;font-size:15px;line-height:1.4}aside b{display:block;font-size:18px;font-weight:600;color:#d4c7fe;margin-bottom:5px}
+.table{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font:14px "Segoe UI";text-align:right;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--edge);padding:13px}th{font-size:13px;color:var(--gray);font-weight:600}
+td:first-child,th:first-child{text-align:left;padding-left:0}tr:hover td{background:#f7f8fe}
+.warn{color:#ac401d;background:#ffede1}.ok{color:#147255;background:#e6f9ee}
+details{margin:16px 0 40px;color:var(--gray);line-height:1.6}summary{cursor:pointer;font-weight:600}
+@media(max-width:900px){.grid{grid-template-columns:100%}.kpis{grid-template-columns:1fr 1fr}.kpis article:nth-child(2){border-right:0}.kpis article:nth-child(-n+2){border-bottom:1px solid var(--edge)}.panel,.kpis article{padding:16px}}
+@media(max-width:560px){nav{height:60px}strong{font-size:18px;gap:6px}nav .tag{font-size:10px}header{margin:18px 0}.flex{gap:7px}.kpis article{font-size:12px;padding:12px 9px}.kpis b{font-size:23px}small,.dates{font-size:11px}button,select{padding:9px 6px;font-size:12px}h2{font-size:18px}#chart{height:155px}.cursor{font-size:13px}.panel{padding:14px}.grid,.kpis{margin-bottom:12px;gap:0}.grid{gap:12px}body{font-size:14px}.filters{justify-content:flex-start}.filters select{max-width:100%}}
+</style>
+<div class="top"><nav><strong><svg width="30" height="32" viewBox="0 0 30 32"><path d="M1 15H8V30H1ZM11 8H18V30H11ZM21 1H28V30H21Z" fill="#3547de"/></svg><span>Commerce<b>360</b></span></strong><span class="tag">Données simulées</span></nav></div>
+<main><header><div><h1>Pilotage des ventes</h1><p id="subtitle"></p></div><div class="flex filters">
+<select id="shop" aria-label="Magasin"><option value="">Tous les magasins</option><option>Toulouse</option><option>Albi</option><option>Montauban</option></select>
+<select id="period" aria-label="Période"><option value="14">14 derniers jours</option><option value="28" selected>28 derniers jours</option><option value="56">56 derniers jours</option></select>
+<button id="export">↓ &nbsp; Export CSV</button></div></header>
+<div id="kpis" class="kpis"></div>
+<div class="grid"><section class="panel">
+<div class="flex"><h2>Ventes quotidiennes</h2><div id="legend"><span class="primary">━ Observé</span><span class="dashed">┄ Prévision à 7 jours</span></div></div>
+<div class="cursor" id="read"></div>
+<svg id="chart" tabindex="0" role="slider" aria-label="Chiffre d’affaires journalier en euros"></svg>
+<div class="dates" id="dates"></div><small>Survolez la courbe ou utilisez les flèches du clavier.</small>
+<p id="accuracy"></p></section>
+<section class="panel"><h2>Répartition des ventes</h2><small>Part du chiffre d’affaires par rayon</small><div id="shares"></div><aside id="insight"></aside></section></div>
+<section class="panel"><div class="flex"><h2>Priorités de réassort</h2><div class="flex"><label for="lead">Couverture cible</label><select id="lead"><option value="7">7 jours</option><option value="14">14 jours</option><option value="21">21 jours</option></select><select id="category" aria-label="Rayon"><option value="">Tous les rayons</option><option>Audio</option><option>Mobilité</option><option>Bureau</option></select></div></div>
+<p id="stockSummary"></p>
+<div class="table"><table><thead><tr><th>Article</th><th>Magasin</th><th>Ventes HT</th><th>Marge brute</th><th>Unités vendues</th><th>Stock final</th><th>Besoin estimé</th><th>À commander</th></tr></thead><tbody></tbody></table></div></section>
+<details><summary>Comment sont calculés ces indicateurs ?</summary>
+<p>Les ventes et stocks sont fictifs. L’exercice couvre 84 jours, 3 magasins et 12 articles. Le chiffre d’affaires hors taxes est calculé à partir du prix unitaire et des quantités vendues. La marge brute déduit seulement le coût d’achat. Les stocks sont des instantanés au 23 décembre.</p>
+<p>La prévision de chaque jour reprend la moyenne des quatre derniers jours de même nom. L’erreur absolue moyenne est mesurée sur les sept derniers jours connus avec les quatre semaines antérieures. Le réglage de période change l’historique affiché et les ventes cumulées. Le modèle garde sa fenêtre de quatre semaines.</p>
+<p>Pour le réassort, on arrondit à l’unité supérieure la demande moyenne des quatre dernières semaines projetée sur la couverture cible, puis on retire le stock local. Le filtre rayon et le CSV concernent le réassort. Le modèle ignore les délais de livraison, les ruptures passées et les promotions à venir.</p></details>
+</main><script>
+'use strict';
+const $=s=>document.querySelector(s), money=x=>Math.round(x).toLocaleString('fr-FR')+' €',pct=x=>(100*x).toFixed(1).replace('.',',')+' %';
+const shops=['Toulouse','Albi','Montauban'],cats=['Audio','Mobilité','Bureau'];
+const products=['Casque studio','Écouteurs sport','Enceinte nomade','Micro USB','Batterie externe','Câble tressé','Chargeur rapide','Sac urbain','Écran 27 pouces','Clavier compact','Souris sans fil','Station USB-C'];
+const date=i=>new Date(Date.UTC(2026,9,1+i)).toLocaleDateString('fr-FR',{month:'short',day:'numeric',timeZone:'UTC'});
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+function generate(){
+ let seed=726;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ return shops.flatMap((shop,j)=>products.map((article,i)=>{
+  const price=[109,65,84,54,39,14,24,59,249,79,34,89][i],cost=Math.round(price*(.53+.28*random()));
+  const base=(1.75+random()*3)*(1-.18*j)*(price>100?.43:1);
+  const sales=Array.from({length:84},(_,d)=>Math.floor(base*[1,1.1,1.6,.6,.82,.95,1][d%7]*(.4+1.3*random())*(1+d/420)));
+  return {shop,article,cat:cats[Math.floor(i/4)],price,cost,sales,stock:Math.floor(base*random()*24)}
+ }));
+}
+const source=generate();
+function forecast(history){
+ return Array.from({length:7},(_,i)=>sum([7,14,21,28].map(k=>history[history.length+i-k]))/4);
+}
+let curves=[],start=0,rows=[];
+function showPoint(i){
+ const el=$('#chart');i=Math.min(curves.length-1,Math.max(0,i));
+ const x=i/(curves.length-1)*1000, y=195-curves[i]/(Math.ceil(Math.max(...curves)/400)*400)*180;
+ $('#marker').setAttribute('transform',`translate(${x} ${y})`);
+ $('#read').textContent=(start+i>=84?'Prévision · ':'')+date(start+i)+'  —  '+money(curves[i]);
+ el.setAttribute('aria-valuenow',i);el.setAttribute('aria-valuetext',$('#read').textContent)
+}
+function plot(history){
+ curves=history.slice(start).concat(forecast(history));
+ const top=Math.ceil(Math.max(...curves)/400)*400,n=curves.length-1,end=n-7,x=i=>1000*i/n;
+ const points=curves.map((v,i)=>x(i)+','+(195-v/top*180));
+ const line=points.slice(0,end+1).join(' ');
+ $('#chart').innerHTML=`<g fill="#646b84" font-size="11">${[0,1,2,3,4].map(t=>'<text x="0" y="'+(7.5+22.5*t)+'%" dy="0.35em">'+(top*(4-t)/4).toLocaleString('fr-FR')+'</text>').join('')}</g>
+ <svg x="46" width="${$('#chart').clientWidth*.99-46}" height="100%"  viewBox="0 0 1000 200" preserveAspectRatio="none">
+ <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6078ff" stop-opacity=".33"/><stop offset="100%" stop-color="#6078ff" stop-opacity=".02"/></linearGradient></defs>
+ <rect x="${x(end)}" width="${1000-x(end)}" height="195" fill="#f7f4ff"/>
+ ${[15,60,105,150,195].map(y=>`<path d="M0 ${y}H1000" stroke="#e5e8f4"/>`).join('')}
+ <polygon points="0,195 ${line} ${x(end)},195" fill="url(#wash)"/>
+ <g fill="none" stroke-width="2.6" stroke-linejoin="round"><polyline points="${line}" vector-effect="non-scaling-stroke" stroke="#3547de"/><polyline points="${points.slice(end).join(' ')}" vector-effect="non-scaling-stroke" stroke="#8049bd" stroke-dasharray="6 4"/></g>
+ <g id="marker"><path d="M0 -200V200" stroke="#192044" vector-effect="non-scaling-stroke" stroke-dasharray="3"/><circle r="7" stroke="white" stroke-width="2" fill="#151d44"/></g></svg>`;
+ $('#chart').setAttribute('aria-valuemin',0);$('#chart').setAttribute('aria-valuemax',n);
+ $('#dates').innerHTML=[start,start+Math.floor(end/2),83,90].map(i=>'<span style="left:'+x(i-start)/10+'%">'+date(i)+'</span>').join('');
+ const mae=sum(forecast(history.slice(0,-7)).map((v,i)=>Math.abs(v-history[77+i])))/7;
+ $('#accuracy').textContent='Test sur les 7 derniers jours connus · écart absolu moyen de '+money(mae)+' par jour.';
+ showPoint(end);
+}
+$('#chart').onpointermove=e=>showPoint(Math.round(((e.clientX-$('#chart').getBoundingClientRect().left-46)/($('#chart').clientWidth*.99-46))*(curves.length-1)));
+$('#chart').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();showPoint(+$('#chart').getAttribute('aria-valuenow')+(e.key==='ArrowRight'?1:-1))}};
+function draw(){
+ const selected=source.filter(r=>!$('#shop').value||r.shop===$('#shop').value);
+ start=84-Number($('#period').value);
+ $('#subtitle').textContent=date(start)+' — '+date(83)+' 2026  ·  '+($('#shop').value||'3 magasins');
+ const history=Array.from({length:84},(_,i)=>sum(selected.map(r=>r.sales[i]*r.price)));
+ const total=sum(history.slice(start)),forecastTotal=sum(forecast(history));
+ plot(history);
+ const all=selected.map(r=>{
+  const units=sum(r.sales.slice(start)),need=Math.ceil(sum(r.sales.slice(-28))*Number($('#lead').value)/28);
+  return {...r,units,turnover:r.price*units,margin:(r.price-r.cost)*units,need,order:Math.max(0,need-r.stock)}
+ });
+ const margin=sum(all.map(r=>r.margin));
+ $('#kpis').innerHTML=[['Chiffre d’affaires',money(total),'Hors taxes'],['Marge brute',money(margin),pct(margin/total)+' des ventes'],['Unités vendues',sum(all.map(r=>r.units)),selected.length+' couples article / magasin'],['Prévision à 7 j',money(forecastTotal),'Du 24 au 30 déc.']].map(([label,v,d])=>`<article>${label}<b>${v}</b><small>${d}</small></article>`).join('');
+ $('#shares').innerHTML=cats.map((c,i)=>{
+   const val=sum(all.filter(r=>r.cat===c).map(r=>r.turnover));
+   return `<div class="flex share"><b>${c}</b><span>${money(val)} · ${pct(val/total)}</span></div><div class="meter"><div style="width:${100*val/total}%;background:${['#3547de','#9872e9','#269782'][i]}"></div></div>`
+ }).join('');
+ rows=all.filter(r=>!$('#category').value||r.cat===$('#category').value).sort((a,b)=>b.order-a.order||b.turnover-a.turnover);
+ const top=rows[0];
+ $('#insight').innerHTML=top.order?`<b>Priorité · ${top.shop}</b>${top.article} — ${top.order} unités à commander pour couvrir ${$('#lead').value} jours. `:'<b>Stock suffisant</b>Aucun besoin estimé sur la sélection.';
+ $('#stockSummary').textContent=sum(rows.map(r=>r.order))+' unités à commander pour '+rows.filter(r=>r.order).length+' lignes sur '+rows.length+'.';
+ $('tbody').innerHTML=rows.map(r=>`<tr><td><b>${r.article}</b></td><td>${r.shop}</td><td>${money(r.turnover)}</td><td>${money(r.margin)}</td><td>${r.units}</td><td>${r.stock}</td><td>${r.need}</td><td><span class="tag ${r.order?'warn':'ok'}">${r.order||'Couvert'}</span></td></tr>`).join('');
+}
+addEventListener('resize',()=>{const el=$('#chart svg');if(el)el.setAttribute('width',$('#chart').clientWidth*.99-46)});
+document.querySelectorAll('select').forEach(el=>el.onchange=draw);
+$('#export').onclick=()=>{
+ const body=['article;magasin;rayon;jours_ventes;ventes_ht_eur;marge_eur;unites;stock;jours_cible;besoin;commande',...rows.map(r=>[r.article,r.shop,r.cat,84-start,r.turnover,r.margin,r.units,r.stock,$('#lead').value,r.need,r.order].join(';'))].join('\r\n');
+ const a=document.createElement('a');a.download='reassort.csv';a.href=URL.createObjectURL(new Blob(['\uFEFF',body],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+draw();
+</script></html>

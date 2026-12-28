@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataFlow · Qualité des commandes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f30;background:#f4f6f3;font:15px "Segoe UI",sans-serif}main,nav{max-width:1230px;padding:0 4%;margin:auto}
+nav,header,.bar,.row,.pages{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:74px;border-bottom:1px solid #d6dddb}strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:11px}
+small,.eyebrow,code{font:12px Consolas,monospace;letter-spacing:.04em}
+header{margin:38px 0 24px}h1{font-size:clamp(28px,4vw,44px);line-height:1.04;letter-spacing:-.05em;margin:8px 0 11px}p{color:#50696a;margin:5px 0;line-height:1.5}
+.eyebrow{font-weight:bold;letter-spacing:.13em;color:#00715a}
+button,input{font:600 14px "Segoe UI",sans-serif;color:inherit;padding:10px 15px;border:1px solid #cdd7d3;background:white;border-radius:8px;cursor:pointer}
+button:hover{background:#ddf0eb}button:disabled{opacity:.55;cursor:default}.primary,.primary:hover{color:white;background:#006957}.primary:hover{background:#004d40}
+#map{background:radial-gradient(#294345 .85px,transparent 1px) 0 0/16px 16px,#0b282b;color:white;border-radius:18px;padding:24px 3%}
+#name{overflow-wrap:anywhere;max-width:100%}#map small{color:#b4ccc9}
+.flow{position:relative;padding:14px 0;display:grid;grid-template-columns:24% 26% 27%;justify-content:space-between;gap:22px 0;align-items:center}
+.flow svg{position:absolute;width:100%;height:100%;inset:0}
+.flow button{text-align:left;color:white;position:relative;background:#17393d;border:1px solid #537071;padding:16px;box-shadow:0 4px 12px #071e1f33}
+.flow button:hover,.flow button[aria-pressed=true]{border-color:#efffff;box-shadow:0 0 0 2px #c5fdf32b}
+.flow button:nth-of-type(-n+2){grid-row:span 2}
+.flow b{display:block;font:600 30px "Segoe UI";letter-spacing:-.03em}.flow .ok{background:#10433a;color:#89fad2;border-color:#207761}.flow .ko{background:#422f28;color:#ffc292;border-color:#936245}
+#map .bar:last-child{padding-top:16px;border-top:1px solid #345456;font-size:14px}
+#dash{animation:move 2s linear infinite}@keyframes move{to{stroke-dashoffset:-50}}@media(prefers-reduced-motion:reduce){#dash{animation:none}}
+details{margin:16px 0 20px;line-height:1.6}summary{cursor:pointer;font-weight:600}section{border:1px solid #dde4de;border-radius:14px;background:white;overflow:hidden;margin-bottom:32px}
+section .bar,.pages{padding:18px 20px}h2{font-size:20px;letter-spacing:-.04em;margin:0}input{cursor:text;width:180px;max-width:100%}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}th,td{padding:13px 20px;border-block:1px solid #e6ecea;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}th{font-size:13px;color:#52686b;background:#f4f7f6}
+tbody tr:hover{background:#f2faf8}td:first-child{color:#5d7373}td:last-child{font-weight:600;color:#007357}tr.bad td:last-child,#error{color:#a63b10}#error{overflow-wrap:anywhere}
+@media(max-width:700px){nav{height:60px}nav small{font-size:10px}header{margin:24px 0 16px}.flow{grid-template-columns:27% 28% 29%}.flow button{font-size:11px;padding:9px 5px}.flow b{font-size:21px}#map{padding:16px 3%}button,input{padding:9px;font-size:13px}.row{gap:6px}th,td{padding:11px}section .bar,.pages{padding:12px}.flow small{display:none}strong{font-size:19px}}
+</style>
+<nav><strong><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" fill="#006957" rx="9"/><path d="M6 13H14Q18 13 19 10T23 7H30M6 18H30M6 23H14Q18 23 19 26T23 29H30" fill="none" stroke="#adfbd2" stroke-width="3"/></svg>DataFlow</strong><small>● Traitement local</small></nav>
+<main><header><div><div class="eyebrow">PIPELINE &nbsp; / &nbsp; VENTES</div><h1>Qualité des commandes</h1><p>Contrôlez chaque vente avant son intégration au reporting.</p></div>
+<div class="row"><button id="demo">Rejouer l’exemple</button><button class="primary" id="load">↑ &nbsp; Importer un CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden></div></header>
+<p id="error" role="alert"></p>
+<div id="map"><div class="bar"><small id="name"></small><small id="rate"></small></div>
+<div class="flow">
+<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="pipes" fill="none"><path d="M180 100H550C680 100 635 50 780 50" stroke="#5fe4b5"/><path d="M580 100C680 100 635 150 780 150" stroke="#f8a365"/></g></defs>
+<use href="#pipes" stroke-width="5" opacity=".27"/><use href="#pipes" id="dash" stroke-width="2" stroke-dasharray="9 16"/></svg>
+<button>Source CSV<b></b><small>lignes lues</small></button>
+<button>Nettoyage<b></b><small>lignes corrigées</small></button>
+<button class="ok">✓ Validées<b></b></button>
+<button class="ko">! Rejets<b></b></button>
+</div><div class="bar"><span id="sum"></span><small>Choisissez une étape pour filtrer le journal ↓</small></div></div>
+<details><summary>Format CSV et règles de contrôle</summary>
+<p>Fichier UTF-8 de 1 Mo maximum. Copiez cette première ligne et séparez les champs par des points-virgules.</p>
+<code>id;date;ville;montant</code>
+<p>Identifiant alphanumérique avec tirets admis, date valide AAAA-MM-JJ à partir de 1900, ville renseignée et montant positif en euros avec deux décimales au plus. Les espaces extérieurs sont supprimés, les identifiants passent en majuscules et la virgule devient un point. La première ligne valide de chaque identifiant est retenue. Le filtre Nettoyage montre les lignes valides corrigées.</p>
+<button id="template">Télécharger le CSV d’exemple</button></details>
+<section><div class="bar"><h2 id="title"></h2><div class="row"><input type="search" placeholder="Rechercher…" aria-label="Rechercher dans le journal" id="query"><button id="save">↓ CSV filtré</button></div></div>
+<div style="overflow:auto"><table><thead><tr><th>N°</th><th>Commande</th><th>Date</th><th>Ville</th><th>Montant (€)</th><th>Contrôle</th></tr></thead><tbody></tbody></table></div>
+<div class="pages"><span id="count" aria-live="polite"></span><div class="row"><button id="back" aria-label="Page précédente">←</button><button id="next" aria-label="Page suivante">→</button></div></div></section></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),nodes=[...document.querySelectorAll('.flow button')];
+const sample='id;date;ville;montant\n'+Array.from({length:120},(_,i)=>[
+ (i%9?'DF':' df')+'-'+(1000+i-(i%17===2?1:0)),
+ '2026-11-'+String(i%28+1).padStart(2,'0'),i%29===3?'':['Toulouse','Albi','Rodez','Tarbes'][i%4],
+ i%19===4?'-1':(15+i*37%248)+(i%5?'.':',')+'50'].join(';')).join('\n');
+function parse(text){
+ const rows=[];let row=[],cell='',quote=false,end=false;
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(!text.endsWith('\n'))text+='\n';
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quote){
+   if(c!='"')cell+=c;
+   else if(text[i+1]=='"'){cell+=c;i++}
+   else{quote=false;end=true}
+  }else if(c==';'||c=='\n'){
+   row.push(cell);cell='';end=false;
+   if(row.length>4)throw Error('Plus de quatre champs.');
+   if(c=='\n'){
+    if(row.length!==1||row[0]){
+     if(row.length!==4)throw Error('Quatre champs attendus pour chaque ligne.');
+     rows.push(row);
+    }
+    row=[];
+   }
+  }else if(end||(c=='"'&&cell))throw Error('Guillemets invalides.');
+  else if(c=='"')quote=true;
+  else cell+=c;
+ }
+ if(quote||rows.shift()?.join(';')!=='id;date;ville;montant'||!rows.length)throw Error('Vérifiez l’en-tête, les guillemets et la présence de données.');
+ return rows;
+}
+function validate(rows){
+ const seen=new Set();
+ return rows.map((src,i)=>{
+  let [id,d,v,a]=src.map(x=>x.trim());id=id.toUpperCase();a=a.replace(',','.');
+  const fields=[id,d,v,a],fixed=fields.some((x,j)=>x!==src[j]);
+  const reason=!/^[A-Z0-9-]{1,32}$/.test(id)?'Identifiant invalide':
+   !/^\d{4}-\d\d-\d\d$/.test(d)||d<'1900'||isNaN(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d?'Date invalide':
+   !v?'Ville absente':!/^\d{1,8}(\.\d{1,2})?$/.test(a)||+a===0?'Montant invalide':seen.has(id)?'Doublon':'';
+  if(!reason)seen.add(id);
+  return {i:i+1,fields,src,fixed,reason,label:reason||(fixed?'Normalisée':'Valide')};
+ });
+}
+let rows=[],page=0,mode=0,view=[];
+function draw(){
+ const term=$('#query').value.toLowerCase();
+ view=rows.filter(r=>[true,!r.reason&&r.fixed,!r.reason,!!r.reason][mode]&&[...r.fields,r.label].join(' ').toLowerCase().includes(term));
+ nodes.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+ $('#title').textContent=['Toutes les lignes','Ventes normalisées','Ventes validées','Rejets à examiner'][mode];
+ const tbody=$('tbody');tbody.replaceChildren();
+ for(const r of view.slice(page,page+8)){
+  const tr=tbody.insertRow();if(r.reason)tr.className='bad';
+  [r.i,...(r.reason?r.src:r.fields),r.label].forEach((value,i)=>{
+   const td=tr.insertCell();td.textContent=value||'—';td.title=i>0&&i<5?'Source · '+r.src[i-1]:value;
+  });
+ }
+ $('#count').textContent=view.length?`${page+1}–${Math.min(page+8,view.length)} sur ${view.length}`:'Aucune ligne trouvée';
+ $('#back').disabled=page===0;$('#next').disabled=page+8>=view.length;$('#save').disabled=!view.length;
+}
+function run(txt,name){
+ const next=validate(parse(txt)),ok=next.filter(r=>!r.reason);
+ rows=next;page=mode=0;$('#query').value='';$('#error').textContent='';$('#name').textContent=name;
+ $('#rate').textContent=(ok.length/rows.length).toLocaleString('fr-FR',{style:'percent',maximumFractionDigits:1})+' validées';
+ const total=ok.reduce((n,r)=>n+Math.round(+r.fields[3]*100),0);
+ $('#sum').textContent='Ventes retenues   ·   '+(total/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+ [rows.length,ok.filter(r=>r.fixed).length,ok.length,rows.length-ok.length].forEach((n,i)=>nodes[i].querySelector('b').textContent=n);
+ draw();
+}
+nodes.forEach((b,i)=>b.onclick=()=>{mode=i;page=0;$('#query').value='';draw()});
+$('#query').oninput=()=>{page=0;draw()};
+$('#back').onclick=()=>{page-=8;draw()};$('#next').onclick=()=>{page+=8;draw()};
+$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{if(f.size>1000000)throw Error('Limite de 1 Mo dépassée.');
+ run(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()),f.name)}
+ catch(err){$('#error').textContent='Import refusé. '+err.message+' Le lot précédent est conservé.'}
+};
+function download(text,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const csv=x=>'"'+(/^[\s]*[=+@-]/.test(x)?"'":"")+x.replaceAll('"','""')+'"';
+$('#save').onclick=()=>download('id;date;ville;montant'+(mode===2?'':';controle')+'\n'+view.map(r=>[...(r.reason?r.src:r.fields),...(mode===2?[]:[r.label])].map(csv).join(';')).join('\n'),'dataflow-'+['journal','corrections','ventes','rejets'][mode]);
+$('#template').onclick=()=>download(sample,'exemple');
+$('#demo').onclick=()=>run(sample,'EXEMPLE   /   commandes.csv   ·   données fictives');
+$('#demo').click();
+</script></html>

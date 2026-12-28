@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroPredict · Simulateur de seuils</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#10243a;background:#edf2f4;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#071d30;color:#f6fafc}main,.hero{width:min(1170px,93%);margin:auto}.hero,.cols{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:26px}
+.hero{padding:27px 0}.brand,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row{justify-content:space-between}.brand{font-weight:bold;font-size:22px;letter-spacing:-.6px}
+small{font:600 12px/1.4 Consolas,monospace;letter-spacing:.07em;color:#087767}.brand small{color:#7fe8d3}
+h1,h2,p{margin:0}h1{font:600 clamp(35px,4vw,57px)/1.01 Bahnschrift,Arial,sans-serif;letter-spacing:-.045em;margin:28px 0 15px}h1 span{display:block;color:#78eed9}.hero p{color:#bed1db;max-width:460px}#engine{height:350px;overflow:hidden;border-radius:20px;display:grid;place-items:center;min-width:0}#engine>div{min-width:0;min-height:0}
+section{padding:clamp(16px,2.4vw,31px);border:1px solid #dfe7ea;border-radius:15px;margin-top:18px;background:white}h2{font:600 clamp(24px,2.4vw,30px)/1.2 Bahnschrift,Arial,sans-serif;letter-spacing:-.04em;margin:6px 0}
+p,footer{color:#506478}.cols{margin:18px 0}.meter{height:14px;overflow:hidden;border-radius:5px;background:#d6e5ec;display:flex;margin-bottom:12px}.meter i{background:#09897e}.meter i+i{background:#d26a28}.caption{font-size:14px;margin:6px 0}.caption b{font-size:18px}button{font:600 15px/1.3 "Segoe UI",Arial,sans-serif;color:inherit;cursor:pointer;background:white;border:1px solid #c7d7de;border-radius:7px;padding:10px 13px}button:hover{border-color:#008675}button[aria-pressed=true]{color:white;background:#10344b;border-color:#10344b}output{color:#057569;font:600 26px Bahnschrift,Arial,sans-serif}
+input{width:100%;margin:16px 0;accent-color:#07796e;cursor:pointer}.note{font-size:15px;background:#e8f7f4;padding:15px 18px;border-radius:9px;color:#0b4b46}
+#model{margin:17px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:14px}.stats div{border-left:2px solid #a7dcd5;padding-left:13px;font-size:14px}.stats strong{display:block;font:600 30px Bahnschrift,Arial,sans-serif}
+footer{padding:24px 0 48px;font-size:14px}a{color:#096558}
+@media(max-width:780px){.hero,.cols{grid-template-columns:1fr;gap:14px}#engine{height:295px}.hero{padding:20px 0}section{margin-top:12px}.stats{grid-template-columns:1fr 1fr}.brand{font-size:19px}button{padding:9px 10px;font-size:14px}h1{margin-top:18px}}
+</style>
+<header><div class="hero"><div>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" stroke="#78eed9" stroke-width="8" stroke-dasharray="6 3.425" fill="none"/><circle cx="20" cy="20" r="6" fill="white"/></svg>AeroPredict <small>FD001 / SIMULATION</small></div>
+<h1>Quand déclencher <span>une alerte ?</span></h1>
+<p>À partir de mesures de capteurs, un modèle estime le nombre de cycles restants avant la fin de vie simulée. Relever le seuil permet de repérer davantage de cas, au risque de multiplier les fausses alertes.</p>
+</div><div id="engine" aria-label="Turboréacteur illustratif"></div></div></header>
+<main><section><small>01 / VALIDATION INTERNE · 100 MOTEURS</small><h2>Réglez le seuil d’alerte</h2>
+<p>Dans cet échantillon, 19 moteurs ont au plus 30 cycles restants. Cette définition reste fixe. La forêt aléatoire signale les estimations inférieures ou égales au seuil choisi.</p>
+<div class="cols"><div><div class="row"><label for="slider">Seuil estimé</label><output id="value" for="slider"></output></div>
+<input type="range" min="20" max="50" step="5" value="30" id="slider">
+<div class="row"><button id="base">Référence · 30</button><button id="compare">Essayer 40 →</button></div></div>
+<div id="bars"></div></div><div id="insight" role="status" class="note"></div></section>
+<section><small>02 / TEST OFFICIEL · 100 AUTRES MOTEURS</small><h2>Comparez les trois modèles</h2><p>Le seuil est fixé à 30 cycles pour les trois méthodes. Sur ce lot distinct, 25 moteurs sont à 30 cycles ou moins de la fin de vie simulée.</p>
+<div id="model" class="brand"><button>Âge seul</button><button>Ridge</button><button>Forêt aléatoire</button></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<p>La MAE mesure l’erreur absolue moyenne. La RMSE donne plus de poids aux grandes erreurs. Ces deux mesures sont exprimées en cycles. Une valeur plus faible indique une meilleure précision.</p>
+<p style="margin-top:12px" class="note">La forêt réduit la MAE de 23,8 % face à l’âge seul. Elle manque toutefois 7 cas sur 25 et présente la plus forte pénalité asymétrique sur le test. La moyenne seule ne suffit donc pas pour choisir un modèle.</p></section>
+<footer>Fodé Koné · Résultats agrégés précalculés sur <a target="_blank" rel="noopener noreferrer" href="https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data">NASA C-MAPSS, FD001</a>. Vue 3D illustrative. Aucune validation industrielle, aucun usage opérationnel.</footer></main>
+<script>
+/* AeroPredict | Turboréacteur pédagogique, géométrie procédurale originale.
+   Aucun modèle industriel ni donnée de maintenance n'est utilisé. */
+globalThis.mountEngine = function mountEngine(host,lang,hero){
+  'use strict';
+  const t=(fr,en)=>lang==='en'?en:fr;
+  const root=document.createElement('div'), shadow=root.attachShadow({mode:'open'});
+  root.style.cssText='height:100%;width:100%;display:block';
+  const path=[
+    'M8 5L19 12 8 19Z','M9 5V19M15 5V19',
+    'M9 8H3M6 5L3 8 6 11M15 16H21M18 13L21 16 18 19M12 5V19',
+    'M4 10A8.3 8.3 0 1 1 5 17M4 4V10H10','M5 12H19','M5 12H19M12 5V19'
+  ];
+  const icon=i=>'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path[i]+'"/></svg>';
+  const labels=[t('Rotation','Spin'),t('Pause','Pause'),t('Vue éclatée','Explode'),t('Réinitialiser','Reset'),t('Éloigner','Zoom out'),t('Rapprocher','Zoom in')];
+  shadow.innerHTML='<style>'+
+    ':host{display:block;color:#d7edf7;font:14px/1.35 "Segoe UI",sans-serif}*{box-sizing:border-box}'+
+    '.stage{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 46% 41%,#1d4764,#0a2136 67%,#06192a)}'+
+    '.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#6fd3ff09 1px,transparent 1px),linear-gradient(90deg,#6fd3ff09 1px,transparent 1px);background-size:35px 35px}'+
+    'canvas{display:block;position:absolute;top:34px;width:100%;height:calc(100% - 96px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}'+
+    '.guide{position:absolute;top:12px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b8d2e3;gap:8px;pointer-events:none}b{color:#70e1ff;font:600 11px/1.25 Consolas,monospace;letter-spacing:.11em}'+
+    '.actions{display:flex;align-items:center;justify-content:center;position:absolute;bottom:12px;gap:6px;left:4px;right:4px}'+
+    'button{height:36px;border-radius:8px;background:#102e46bd;border:1px solid #406179;color:#def4ff;font:600 13px "Segoe UI",sans-serif;padding:0 10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}'+
+    'button:hover{background:#244a63}button[aria-pressed=true]{background:#10445a;border-color:#51dbff;color:#90f2ff}button:disabled{opacity:.42;cursor:default}button:focus-visible,canvas:focus-visible{outline:2px solid #84ecff;outline-offset:-2px}'+
+    '.stage{container-type:inline-size}@container(max-width:550px){.guide b,button[data-i="3"] span{display:none}.guide{justify-content:center}button{padding:0 7px;font-size:12px}.actions{gap:4px}}@container(max-width:345px){button span{display:none}.guide{font-size:11px}}'+
+    '</style><div class="stage"><div class="guide"><b>'+t('SCHÉMA ILLUSTRATIF','ILLUSTRATIVE MODEL')+'</b><span>'+t('Glisser ou utiliser les flèches pour pivoter','Drag or use arrow keys to orbit')+'</span></div>'+
+    '<canvas tabindex="0" role="img" aria-label="'+t('Vue 3D de cinq modules de turboréacteur. Flèches pour pivoter, plus et moins pour zoomer.','3D view of five turbofan modules. Arrows to orbit, plus and minus to zoom.')+'"></canvas>'+
+    '<div class="actions">'+[0,2,4,5,3].map(i=>'<button type="button" data-i="'+i+'" title="'+labels[i]+'" aria-label="'+labels[i]+'">'+icon(i)+(i<4?'<span>'+labels[i]+'</span>':'')+'</button>').join('')+'</div></div>';
+  const canvas=shadow.querySelector('canvas'),stage=shadow.querySelector('.stage');
+  if(hero){
+    const skin=document.createElement("style");
+    skin.textContent=`
+     .stage{background:transparent;overflow:visible}
+     .stage:before,.guide{display:none}
+     canvas{height:100%;top:0;touch-action:pan-y;filter:drop-shadow(0 26px 26px #00111fb3)}
+     .actions{bottom:-34px;gap:8px;align-items:center}
+     button{font-size:12px;border-radius:20px;height:34px;background:#0a2335bc;border-color:#416175}
+     button[data-i="3"] span{display:none}
+     @container(max-width:550px){.actions{bottom:-32px}button{padding:0 10px}}
+     @container(max-width:350px){.actions{gap:4px}button{padding:0 8px}}
+    `;
+    shadow.append(skin);
+  }
+  const gl=canvas.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:false});
+  if(!gl)throw new Error('WebGL unavailable');
+  const vertex=`
+  attribute vec3 p,n,albedo;
+  attribute vec2 body, finish;
+  uniform vec4 axes;
+  uniform vec2 scale,offset;
+  uniform float sep, phase;
+  varying vec3 normal, pigment, pos;
+  varying float unit;
+  varying vec2 surface;
+  varying vec3 local;
+  vec3 rotate(vec3 v) {
+    vec3 a=vec3(axes.x*v.x+axes.y*v.z,v.y,-axes.y*v.x+axes.x*v.z);
+    return vec3(a.x,axes.z*a.y-axes.w*a.z,axes.w*a.y+axes.z*a.z);
+  }
+  void main(){
+    float spin=body.y*phase;
+    mat2 roll=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
+    unit=body.x+3.;surface=finish;local=p;
+    float spread=body.x<3. ? body.x : sign(p.x)*2.;
+    vec3 w=vec3(p.x+spread*sep,roll*p.yz);
+    pos=rotate(w);normal=rotate(vec3(n.x,roll*n.yz)); pigment=albedo;
+    gl_Position=vec4(pos.xy*scale+offset*(1.-pos.z*.033),-pos.z*0.095,1.0-pos.z*.033);
+  }`;
+  const fragment=`
+  precision highp float;
+  varying vec3 normal,pigment,pos;
+  varying float unit;
+  varying vec2 surface;
+  varying vec3 local;
+  uniform float focusUnit, picking;
+  // Analytic studio environment. The width of each reflected light grows
+  // with the roughness; the narrow lights highlight the machined bevels.
+  float strip(float t, float w) {
+    float x=t/w;
+    return 1./(1.+x*x*(2.+x*x));
+  }
+  vec3 environment(vec3 r,float rough){
+    float h = r.y+.12*r.x;
+    vec3 plate=mix(vec3(.016,.033,.056),vec3(.11,.18,.27),smoothstep(.15,.83,h));
+    plate += vec3(1.,.98,.93)*strip(h-.65,.107+rough*.36)*2.8;
+    plate += vec3(.54,.77,1.)*strip(h+.54,.042+rough*.19)*1.5;
+    plate += vec3(.38,.63,.94)*strip(r.x+.75-.24*r.y,.045+rough*.18)*1.15;
+    plate += vec3(.35,.91,.94)*strip(r.x-.78+.12*r.y,.080+rough*.28)*smoothstep(-.4,.15,r.y)*1.85;
+    plate += vec3(.87,.98,1.)*strip(h-.22,.01+rough*.05)*.9;
+    return plate/(1.+rough*2.9);
+  }
+  // GGX and correlated Smith visibility, Schlick Fresnel, linear radiance.
+  vec3 studio(vec3 N,vec3 V,vec3 L,vec3 base,float a2){
+    vec3 H=normalize(L+V);
+    float nl=max(dot(N,L),0.);
+    float nv=max(dot(N,V),.0001);
+    float nh=max(dot(N,H),0.);
+    float vh=max(dot(V,H),0.);
+    float d=nh*nh*(a2-1.)+1.;
+    float D=a2/(3.141593*d*d);
+    float G=.5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+.0001);
+    vec3 F=mix(base,vec3(1.),pow(clamp(1.-vh,0.,1.),5.));
+    return nl*(min(D*G,5.)*F+base*.16);
+  }
+  void main(){
+    if(picking>.5){ gl_FragColor=vec4(unit/8.,0.,0.,1.); return; }
+    vec3 N=normalize(normal), V=normalize(vec3(0.,0.,30.)-pos);
+    if(dot(N,V)<0.) N=-N;
+    vec3 R=reflect(-V,N);
+    float rim=pow(1.-clamp(dot(N,V),0.,1.),3.);
+    float rough=surface.x;
+    float a=rough*rough;
+    float a2=a*a;
+    vec3 base=pigment*pigment;
+    vec3 F=mix(base,vec3(.8),rim*(1.-rough));
+    vec3 col=environment(R,rough)*F;
+    col+=studio(N,V,normalize(vec3(-.48,.93,.64)),base,a2)*vec3(1.02,1.05,1.12);
+    col+=studio(N,V,normalize(vec3(.72,.75,-.75)),base,.038)*vec3(.48,.84,1.04);
+    col+=base*vec3(.085,.127,.17)*(.68+.32*N.y);
+    // Faint concentric lathe marks, anchored to the material rather than screen space.
+    float brush=.98+.02*sin(355.*local.x+16.*local.z);
+    col*=brush*surface.y*(.94+.031*pos.z);
+    // Filmic shoulder and display conversion.
+    col=max(col,vec3(0.));
+    col=sqrt(clamp(col*(2.51*col+.03)/(col*(2.43*col+.59)+.14),0.,1.));
+    if(pigment.b>1.) col=vec3(.21,.91,.81)*(.74+.22*N.y+.18*rim);
+    if (focusUnit>.5) {
+      if(abs(unit-focusUnit)<.5) {
+        col*=vec3(.49,1.02,.92);
+        col+=vec3(.01,.18,.14)*(.82+rim);
+      } else {
+        col=mix(col*.72,vec3(.15,.26,.32),.15);
+      }
+    }
+    gl_FragColor=vec4(col,1.);
+  }`;
+  function shader(type,src){
+    const sh=gl.createShader(type);
+    gl.shaderSource(sh,src);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const prog=gl.createProgram(), vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment);
+  gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const TAU=Math.PI*2,C=Math.cos,S=Math.sin;
+  // RGB tint of reflected light, microfacet roughness and local occlusion.
+  const steel=[.63,.69,.76,.35], bright=[.83,.87,.91,.24], gun=[.35,.405,.48,.36],
+    blue=[.15,.275,.375,.31],dark=[.105,.142,.19,.52],cyan=[0,.8,1.2,.34],
+    warm=[.86,.55,.31,.32],bronze=[.61,.425,.26,.39],graphite=[.19,.23,.29,.45];
+
+  let mesh=[],part=0,rotor=0;
+  function cross(a,b,c){
+    const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
+    const u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2];
+    return [y*w-z*v,z*u-x*w,x*v-y*u];
+  }
+  const pt=(x,r,a)=>[x,r*C(a),r*S(a)];
+  function write(p,n,c,occlusion=1){
+    mesh.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],part,rotor,c[3],(c[4]??1)*occlusion);
+  }
+  function quad(a,b,c,d,mat,na,nb,nc,nd){
+    if(!na)na=nb=nc=nd=cross(a,b,d);
+    write(a,na,mat);write(b,nb,mat);write(c,nc,mat);
+    write(a,na,mat);write(c,nc,mat);write(d,nd,mat);
+  }
+  // Axial revolutions. Surface gradients are analytical, independent of tessellation.
+  function lathe(profile,mat,n=80,smooth=false){
+    function slope(i,a){
+      const l=profile[Math.max(i-1,0)],r=profile[Math.min(i+1,profile.length-1)];
+      const norm=Math.hypot(l[1]-r[1],r[0]-l[0])||1;
+      return pt((l[1]-r[1])/norm,(r[0]-l[0])/norm,a);
+    }
+    for(let i=1;i<profile.length;i++){
+      const [x,r]=profile[i-1],[u,q]=profile[i];
+      for(let j=0;j<n;j++){
+        const a=j*TAU/n,b=(j+1)*TAU/n,na=pt(r-q,u-x,a),nb=pt(r-q,u-x,b);
+        if(smooth)quad(pt(x,r,a),pt(u,q,a),pt(u,q,b),pt(x,r,b),mat,slope(i-1,a),slope(i,a),slope(i,b),slope(i-1,b));
+        else quad(pt(x,r,a),pt(u,q,a),pt(u,q,b),pt(x,r,b),mat,na,na,nb,nb);
+      }
+    }
+  }
+  function band(x,w,r,col,depth=.025){
+    lathe([[x,r-depth],[x,r],[x+w,r],[x+w,r-depth]],col);
+  }
+  // Pipes and fasteners located around the centreline.
+  function tube(x,u,r,a,d,col,n=8){
+    function p(x,b){return [x,r*C(a)+d*C(b),r*S(a)+d*S(b)]}
+    for(let i=0;i<n;i++){
+      const b=i*TAU/n,c=(i+1)*TAU/n;
+      const start=[0,C(b),S(b)],end=[0,C(c),S(c)];
+      if(n>6)quad(p(x,b),p(u,b),p(u,c),p(x,c),col,start,start,end,end);
+      else quad(p(x,b),p(u,b),p(u,c),p(x,c),col);
+      quad(p(x,b),p(x,c),pt(x,r,a),pt(x,r,a),col);
+      quad(p(u,b),p(u,c),pt(u,r,a),pt(u,r,a),col);
+    }
+  }
+  function studs(x,r,n,size=.022){
+    for(let i=0;i<n;i++)tube(x,x+.03,r,i*TAU/n,size,bright,6);
+  }
+  // Thin machinery plates and conduit clips expressed in axial coordinates.
+  function plate(x,u,r,q,a,b,material){
+    quad(pt(x,r,a),pt(u,q,a),pt(u,q,b),pt(x,r,b),material);
+  }
+  function manifold(x,r,n){
+    const step=TAU/n;
+    for(let i=0;i<n;i++){
+      const a=i*step;
+      tube(x,x+.105,r,a,.037,bronze,6);
+      tube(x-.006,x+.013,r,a,.041,bright,6);
+      tube(x+.089,x+.109,r,a,.042,gun,6);
+      tube(x+.019,x+.081,r,a,.044,warm,8);
+    }
+  }
+  // Twisted sweep on radius and chord. The fan and core stages rotate on separate spools.
+  function blades(x,hub,tip,count,depth,sweep,material,fan=false){
+    const steps=fan?12:3,k=TAU/count;
+    for(let j=0;j<count;j++){
+      function point(i,t){
+        const r=i/steps;
+        return pt(x+depth*(.10*r*r+t*(.96-.42*r)+.18*(t-.5)**2),hub+(tip-hub)*r,
+          j*k+x*.27+sweep*(r*.33+r*r*.67)+k*t*(fan ? .64+.74*r : .52+.57*r)+.025*Math.sin(t*Math.PI));
+      }
+      for(let i=0;i<steps;i++){
+        const seg=fan?6:1;
+        for(let l=0;l<seg;l++){
+          const a=l/seg,b=(l+1)/seg;
+          if(fan){
+            const normal=(m,s)=>cross(point(m,s),point(m+.05,s),point(m,s+.01));
+            const bladeColor=material;
+            // Reduced ambient visibility at the hub, in the slot and under the shroud.
+            const shade=(m,t)=>(.32+.68*S(Math.PI*m/steps))*(1.-.89*t);
+            const facet=(m,t)=>write(point(m,t),normal(m,t),bladeColor,shade(m,t));
+            facet(i,a);facet(i+1,a);facet(i+1,b);
+            facet(i,a);facet(i+1,b);facet(i,b);
+          }else {
+            const normal=(m,t)=>cross(point(m,t),point(m+.08,t),point(m,t+.05));
+            quad(point(i,a),point(i+1,a),point(i+1,b),point(i,b),material,normal(i,a),normal(i+1,a),normal(i+1,b),normal(i,b));
+          }
+        }
+        const bevel=j=>{const edge=point(j,0); edge[0]-=fan ? .013 : .006;return edge};
+        quad(bevel(i),bevel(i+1),point(i+1,fan ? .018 : .05),point(i,fan ? .018 : .05),bright);
+      }
+    }
+  }
+  part=-2;
+  lathe([[-3.14,1.825],[-3.22,1.838],[-3.264,1.868],[-3.289,1.91],[-3.292,1.944],[-3.275,1.982],[-3.248,2.006],[-3.21,2.025],[-3.15,2.038],[-3.07,2.042]],bright,128,true);
+  lathe([[-3.15,1.825],[-2.97,1.791],[-1.68,1.79]],dark);
+  lathe([[-3.08,2.042],[-2.62,2.04],[-2.03,1.96],[-1.65,1.84],[-1.65,1.79]],blue);
+  band(-3.065,.033,2.049,cyan);
+  band(-2.87,.018,2.048,steel);
+  band(-2.68,.03,2.048,gun);
+  // Flush casing seams and radial panel fasteners.
+  band(-2.60,.022,2.04,dark);
+  band(-2.55,.012,2.039,bright);
+  for(let i=0;i<20;i++) {
+    const a=TAU*(i+.35)/20;
+    quad(pt(-2.54,2.033,a),pt(-2.10,1.972,a),pt(-2.10,1.972,a+.005),pt(-2.54,2.033,a+.005),dark);
+    tube(-2.49,-2.46,2.021,a+.021,.015,steel,6);
+  }
+  // Narrow slots and recessed catches along the trailing shoulder of the intake.
+  for(let i=0;i<80;i++){
+    const a=TAU*i/80;
+    plate(-2.014,-1.827,1.959,1.9,a,a+.036,dark);
+    plate(-2.010,-1.83,1.961,1.902,a+.002,a+.009,steel);
+    if(i%8===0){
+      plate(-2.39,-2.17,2.014,1.983,a-.03,a+.062,dark);
+      plate(-2.378,-2.183,2.015,1.985,a-.025,a+.057,blue);
+      plate(-2.328,-2.22,2.011,1.995,a-.008,a+.028,graphite);
+      plate(-2.311,-2.245,2.010,2.002,a-.003,a+.021,gun);
+    }
+  }
+  band(-2.10,.07,1.993,gun);
+  band(-2.087,.015,2.001,bright);
+  band(-1.819,.018,1.902,gun);
+  band(-1.72,.068,1.871,bright);
+  band(-3.132,.029,1.822,steel,.016);
+  band(-3.098,.013,1.815,gun,.015);
+  band(-3.069,.026,1.808,graphite,.013);
+  studs(-3.296,1.943,48,.009);
+  studs(-2.065,1.993,42,.014);
+  lathe([[-2.09,.57],[-1.81,.78],[-1.59,.93],[-1.48,.93],[-1.48,.16]],gun);
+  blades(-1.96,.68,1.79,25,.38,-.16,gun);
+  rotor=.7;
+  blades(-2.99,.29,1.775,22,.74,.305,[.51,.555,.59,.395],true);
+  lathe([[-3.58,.001],[-3.55,.11],[-3.46,.214],[-3.31,.30],[-3.13,.37],[-2.92,.403],[-2.57,.412]],graphite,80,true);
+  band(-2.993,.034,.408,cyan);
+  band(-2.841,.031,.424,bright);
+
+  // Spiral on the spinner makes its direction of rotation visible.
+  for(let i=0;i<64;i++){
+    const dot=(j,delta)=>{
+      const r=.009+j*.005;
+      const x=r<.11?-3.58+r*.03/.11:r<.214?-3.55+(r-.11)*.09/.104:r<.30?-3.46+(r-.214)*.15/.086:-3.31+(r-.30)*.18/.07;
+      return pt(x-.009,r,j*.14+delta);
+    };
+    quad(dot(i,0),dot(i+1,0),dot(i+1,.28),dot(i,.28),[1.,1.,1.,.58,2]);
+  }
+  rotor=0;
+  part=-1;
+  lathe([[-1.46,.18],[-1.46,.88],[-1.38,.98],[-1.26,.98],[-1.26,.69],[.35,.61],[.35,.18]],gun);
+  band(-1.4,.065,1.008,steel,.10);studs(-1.43,.958,30);
+  for(let i=0;i<7;i++){
+    rotor=i%2?0:1;
+    const x=-1.24+i*.218,rad=.981-.029*i;
+    blades(x,.61,rad,32,.16,(i%2?.13:-.13),i%2?steel:bright);
+    band(x+.145,.046,.738-.011*i,i%2?gun:steel,.096);
+  }
+  rotor=0;
+  // Retaining hoops and radial spacers separate stationary blade carriers.
+  for(let i=0;i<3;i++){
+    const x=-1.24+.218*(2*i+1),r=1.-.029*(2*i+1);
+    band(x+.034,.067,r,gun,.043);
+    band(x+.068,.015,r+.008,bright,.022);
+    band(x+.092,.015,r+.006,steel,.022);
+  }
+  band(-1.453,.028,.79,steel,.06);band(-1.485,.026,.467,bright,.035);
+  band(-1.49,.044,.354,gun,.146);
+  manifold(-1.257,1.021,12);
+  band(.254,.071,.881,gun,.23); band(.268,.024,.888,cyan,.018);
+  part=0;
+  lathe([[.36,.16],[.36,.827],[.57,.93],[1.23,.898],[1.51,.782],[1.51,.17]],gun);
+  for(let j=0;j<18;j++){
+    const a=TAU*j/18;
+    tube(.51,1.37,.918,a,.122,j%2?graphite:gun,12);
+    tube(.53,.61,.92,a,.129,bright);
+    tube(1.215,1.3,.92,a,.131,warm);
+    tube(.61,1.24,1.036,a,.029,j%3?bright:bronze);
+    tube(.63,.672,1.036,a,.041,steel,6);
+    tube(1.153,1.194,1.036,a,.041,bright,6);
+    tube(.43,1.432,.914,a+.17,.036,warm);
+  }
+  band(.365,.067,1.011,steel,.2);studs(.338,.93,34,.02);
+  band(.448,.032,1.007,warm,.15);
+  band(.87,.037,1.078,steel,.16);
+  band(.91,.018,1.078,bronze,.09);
+  band(1.316,.015,1.055,bright,.075);
+  band(1.393,.082,1.024,steel,.27);
+  band(1.454,.031,.75,gun,.10);
+  band(1.452,.06,.36,steel,.07);
+  studs(1.45,.978,36,.016);
+  part=1;
+  rotor=1;
+  lathe([[1.545,.19],[1.545,.57],[2.68,.44],[2.68,.17]],gun);
+  for(let j=0;j<5;j++){
+    rotor=j%2?0:j<2?1:.7;
+    const x=1.55+j*.22;
+    blades(x,.46,.874+.046*j,28,.19,(j%2?-.15:.15),j%2?bright:steel);
+    band(x+.14,.034,.64,warm,.23);
+  }
+  rotor=0;
+  band(1.53,.042,.913,steel,.39);band(1.513,.025,.825,warm,.036);studs(1.51,.704,26);
+  band(1.552,.041,.927,graphite,.12);
+  band(1.79,.075,.968,gun,.063);
+  band(1.809,.017,.981,bright,.044);
+  band(2.236,.071,1.042,gun,.058);
+  band(2.236,.013,1.051,steel,.018);
+  band(2.612,.05,1.087,bright,.53);
+  band(2.58,.032,1.09,bronze,.042);
+  manifold(2.569,1.082,18);
+  part=2;
+  lathe([[2.71,1.01],[2.71,1.126],[2.92,1.112],[3.58,.882],[3.58,.846]],steel);
+  lathe([[2.71,1.01],[3.58,.846]],dark);
+  band(2.748,.068,1.147,gun,.08);
+  band(2.818,.022,1.13,cyan);
+  band(2.883,.036,1.132,gun,.036);
+  band(3.462,.018,.936,bronze,.031);
+  band(3.519,.055,.912,gun,.05);
+  band(3.562,.018,.91,bright,.012);
+  for(let i=0;i<42;i++){
+    const a=i*TAU/42;
+    plate(2.845,2.883,1.121,1.12,a-.018,a+.018,graphite);
+  }
+  for(let j=0;j<24;j++){
+    const a=TAU*j/24;
+    quad(pt(2.94,1.114,a),pt(3.52,.91,a+.045),pt(3.52,.91,a+.052),pt(2.94,1.114,a+.007),gun);
+  }
+  lathe([[2.7,.157],[2.7,.50],[3.35,.43],[3.62,.35],[4.12,.06],[4.16,.001]],gun);
+  blades(2.79,.415,1.02,13,.37,.09,gun);
+  // Telescoping drive shaft, visible only between modules.
+  part=3;
+  lathe([[-2.32,.154],[2.98,.154]],steel,24);
+  const gpu=gl.createBuffer(),count=mesh.length/13;
+  gl.bindBuffer(gl.ARRAY_BUFFER,gpu);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.STATIC_DRAW);mesh=null;
+  for(const [name,size,offset] of [['p',3,0],['n',3,3],['albedo',3,6],['body',2,9],['finish',2,11]]){
+    const attr=gl.getAttribLocation(prog,name);
+    gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,size,gl.FLOAT,false,52,offset*4);
+  }
+  gl.enable(gl.DEPTH_TEST);
+  const u={};
+  for(const key of ['axes','scale','sep','phase','focusUnit','picking','offset'])u[key]=gl.getUniformLocation(prog,key);
+  const names=lang==='en'?['Fan','Compressor','Combustor','Turbine','Exhaust']:['Soufflante','Compresseur','Combustion','Turbine','Tuyère'];
+  const copy=t([
+    'Elle aspire l’air. Une partie contourne le cœur et fournit de la poussée.',
+    'Ses étages augmentent la pression de l’air qui entre dans le cœur.',
+    'Le carburant brûle dans l’air comprimé et produit des gaz chauds.',
+    'Les gaz entraînent les turbines qui font tourner les compresseurs et la soufflante.',
+    'Elle accélère les gaz à la sortie du cœur pour produire de la poussée.'
+  ],[
+    'It draws air in. Some of it bypasses the core to produce thrust.',
+    'Its stages raise the pressure of air entering the core.',
+    'Fuel burns in compressed air to produce hot gases.',
+    'Expanding gases drive the turbines that power the compressors and the fan.',
+    'It accelerates gases leaving the core to generate thrust.'
+  ]);
+  let active=0;
+  const panel=document.createElement('div'),css=document.createElement('style');
+  css.textContent=`
+    .stage{--top:34px;--base:60px;--lesson:89px}
+    .stage.cover{--top:0px;--base:0px}
+    .stage.open canvas{height:calc(100% - var(--top) - var(--base) - var(--lesson));cursor:pointer}
+    .stage.open canvas:active{cursor:grabbing}
+    .lesson{position:absolute;bottom:var(--base);height:var(--lesson);width:min(97%,695px);
+            left:50%;transform:translateX(-50%);text-align:center}
+    .parts{display:flex;justify-content:center;gap:4px;padding-top:3px}
+    .parts button{font-size:12px;gap:5px;height:32px;font-weight:600;min-width:36px;border-radius:20px;
+                  background:#0a2335;border-color:#416175;color:#e3edf6;justify-content:center;padding:0 10px}
+    .parts small{font:600 11px/1.1 Consolas,monospace;color:#86c1d9}
+    .parts button[aria-pressed=true]{color:#052233;background:#6be8d6;border-color:#6be8d6}
+    .parts button[aria-pressed=true] small{color:#052233}
+    .parts button:hover{border-color:#6be8d6}
+    .parts button:focus-visible{outline-offset:1px}
+    .lesson p{font-size:13px;line-height:1.35;color:#dfedf7;margin:8px auto 0;text-wrap:balance;max-width:60ch}
+    .lesson strong{display:none;color:#6be8d6}
+    @container(max-width:632px){
+      .parts button span{display:none}
+      .parts button{min-width:40px;height:30px}
+      .lesson strong{display:inline}
+      .lesson p{font-size:12px;line-height:1.24;margin-top:5px}
+      .parts small{font-size:12px}
+      .stage .parts{gap:7px}
+    }
+    @container(max-width:340px){.lesson p{font-size:11.5px}}
+  `;
+  shadow.append(css);
+  stage.classList.toggle('cover',!!hero);
+  panel.className='lesson';
+  panel.innerHTML='<div class="parts" role="group" aria-label="'+t('Explorer les modules','Explore modules')+'">'+
+    names.map((name,i)=>'<button type="button" aria-label="'+name+'" title="'+name+'" data-part="'+i+'"><small>0'+(i+1)+'</small><span>'+name+'</span></button>').join('')+
+    '</div><p role="status" aria-live="polite"></p>';
+  stage.append(panel);
+  const selectors=Array.from(panel.querySelectorAll('button'));
+  function select(index){
+    active=index;
+    selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    panel.querySelector('p').innerHTML='<strong>'+names[index]+' · </strong>'+copy[index];
+    dirty=true;
+  }
+  selectors.forEach((button,i)=>{button.onclick=()=>select(i)});
+  // A second pass on an explicit tap uses one flat colour per part. It works from
+  // any angle, even with overlapping projections, without continuous readbacks.
+  function identify(e){
+    const bounds=canvas.getBoundingClientRect();
+    const x=Math.floor((e.clientX-bounds.left)*canvas.width/bounds.width);
+    const y=canvas.height-1-Math.floor((e.clientY-bounds.top)*canvas.height/bounds.height);
+    if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;
+    const rgba=new Uint8Array(4);
+    gl.uniform1f(u.picking,1);draw();
+    gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+    gl.uniform1f(u.picking,0);
+    const index=Math.round(rgba[0]/32)-1;
+    if(rgba[3]===255&&index>=0&&index<5)select(index);
+    draw();
+  }
+  function draw(){
+    gl.uniform1f(u.focusUnit,explode?active+1:0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES,0,count);
+  }
+  // Estimate the projected bounds with axial rings at each major change of radius.
+  const rings=[
+    [-3.6,.02,-2],[-3.29,2.035,-2],[-3.05,2.05,-2],[-2.63,2.05,-2],[-1.60,1.9,-2],
+    [-1.46,1.03,-1],[.35,.94,-1],[.35,1.1,0],[1.51,1.1,0],
+    [1.50,1,1],[2.68,1.12,1],[2.70,1.17,2],[3.6,.93,2],[4.18,.02,2]
+  ];
+  const rim=Array.from({length:24},(_,j)=>[C(j*TAU/24),S(j*TAU/24)]);
+  function frame(aspect){
+    const cy=C(yaw),sy=S(yaw),cp=C(pitch),sp=S(pitch);
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for(const [x,r,part] of rings){
+      const axis=x+part*sep;
+      for(const [c,s] of rim){
+        const z=cy*r*s-sy*axis;
+        const inv=1/(1-.033*(sp*r*c+cp*z));
+        const X=(cy*axis+sy*r*s)*inv,Y=(cp*r*c-sp*z)*inv;
+        xmin=Math.min(xmin,X);xmax=Math.max(xmax,X);ymin=Math.min(ymin,Y);ymax=Math.max(ymax,Y);
+      }
+    }
+    const scale=zoom*Math.min(1.86*aspect/(xmax-xmin),1.81/(ymax-ymin));
+    gl.uniform4f(u.axes,cy,sy,cp,sp);
+    gl.uniform2f(u.scale,scale/aspect,scale);
+    gl.uniform2f(u.offset,-.5*(xmax+xmin)*scale/aspect,-.5*(ymax+ymin)*scale);
+  }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let yaw=hero ? .78:.67,pitch=hero ? .36:.25,spin=0,zoom=1,sep=0,explode=false,anim=!reduced.matches,dirty=true;
+  let orbitTime=0,auto=hero&&!reduced.matches,visible=true;
+  const vis=new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;dirty=true});
+  vis.observe(host);
+  const btn=i=>shadow.querySelector('[data-i="'+i+'"]');
+  function sync(){
+    const a=anim?1:0;
+    panel.hidden=!explode;
+    stage.classList.toggle('open',explode);
+    if(explode&&selectors[active].getAttribute('aria-pressed')!=='true')select(active);
+    shadow.querySelector('.guide span').textContent=explode?t('Touchez un module ou choisissez un numéro','Tap a module or select its number'):t('Glisser ou utiliser les flèches pour pivoter','Drag or use arrow keys to orbit');
+    const toggle=explode?t('Assembler','Assemble'):labels[2];
+    btn(2).innerHTML=icon(2)+'<span>'+toggle+'</span>';
+    btn(2).setAttribute('title',toggle);btn(2).setAttribute('aria-label',toggle);
+    btn(0).setAttribute('title',labels[a]);btn(0).setAttribute('aria-label',labels[a]);btn(0).innerHTML=icon(a)+'<span>'+labels[a]+'</span>';
+    btn(2).setAttribute('aria-pressed',String(explode));btn(4).disabled=zoom<=.7;btn(5).disabled=zoom>=1.8;
+    dirty=true;
+  }
+  function changeZoom(delta){zoom=Math.max(.7,Math.min(1.8,zoom+delta));sync()}
+  function reset(){
+    active=0;orbitTime=0;auto=hero&&!reduced.matches;yaw=hero ? .78:.67;pitch=hero ? .36:.25;zoom=1;sep=0;spin=0;explode=false;anim=!reduced.matches;sync();
+  }
+  btn(0).onclick=()=>{anim=!anim;sync()};
+  btn(2).onclick=()=>{auto=false;explode=!explode;zoom=1;if(explode){yaw=.34;pitch=.15}else{yaw=hero ? .78:.67;pitch=hero ? .36:.25}sync()};
+  btn(3).onclick=reset;btn(4).onclick=()=>changeZoom(-.2);btn(5).onclick=()=>changeZoom(.2);
+  let pointer=null,press=null;
+  function orbit(x,y){
+    auto=false;yaw+=x;pitch=Math.max(-1.39,Math.min(1.39,pitch+y));dirty=true;
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointer=press=e};
+  canvas.onpointermove=e=>{if(pointer?.pointerId===e.pointerId){
+    if(press&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<4)return;
+    press=null;
+    orbit((e.clientX-pointer.clientX)*.009,(e.clientY-pointer.clientY)*.009);pointer=e;
+  }};
+  canvas.onpointerup=e=>{
+    if(explode&&press?.pointerId===e.pointerId)identify(e);
+    pointer=press=null;
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=()=>{pointer=press=null};
+  canvas.onkeydown=e=>{
+    if(explode&&/^[1-5]$/.test(e.key)){select(Number(e.key)-1);return}
+    const f={ArrowLeft:()=>orbit(-.10,0),ArrowRight:()=>orbit(.10,0),ArrowUp:()=>orbit(0,-.10),ArrowDown:()=>orbit(0,.10),Home:reset,' ':()=>btn(0).click(),'+':()=>changeZoom(.15),'-':()=>changeZoom(-.15)};
+    if(Object.hasOwn(f,e.key)){e.preventDefault();f[e.key]()}
+  };
+  host.append(root);
+  function resize(){
+    const dpr=Math.min(devicePixelRatio||1,1.8,Math.sqrt(1000000/(canvas.clientWidth*canvas.clientHeight||1)));
+    canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
+    canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+    gl.viewport(0,0,canvas.width,canvas.height);dirty=true;
+  }
+  const obs=new ResizeObserver(resize);obs.observe(canvas);resize();sync();
+  let last=0,id,disposed=false;
+  function render(now){
+    if(disposed)return;
+    const dt=Math.min(.06,Math.max(0,(now-last)/1000));
+    if((now-last>15||dirty)&&!document.hidden&&visible){
+      last=now;
+      const goal=explode ? 1.01 : 0;
+      if(Math.abs(sep-goal)>.0005){sep=reduced.matches?goal:sep+(goal-sep)*Math.min(1,dt*11);dirty=true}
+      if(auto&&anim){orbitTime+=dt;yaw=.78+.14*Math.sin(orbitTime*.38);pitch=.36+.034*Math.sin(orbitTime*.4)}
+      if(anim){spin=(spin+dt*.95)%(TAU*10);dirty=true}
+      if(dirty){
+        dirty=false;
+        const w=canvas.width,h=canvas.height,aspect=w/h;
+        frame(aspect);
+        gl.uniform1f(u.sep,sep);gl.uniform1f(u.phase,spin);
+        draw();
+      }
+    }
+    id=requestAnimationFrame(render);
+  }
+  id=requestAnimationFrame(render);
+  return function dispose(){
+    if(disposed)return;
+    disposed=true;cancelAnimationFrame(id);obs.disconnect();vis.disconnect();
+    gl.deleteBuffer(gpu);gl.deleteProgram(prog);gl.deleteShader(vs);gl.deleteShader(fs);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();root.remove();
+  }
+};
+
+const $=id=>document.getElementById(id);
+try{mountEngine($('engine'),'fr',false)}catch{$('engine').textContent='Vue 3D indisponible sur cet appareil. Les comparaisons restent accessibles.'}
+const validation={20:[9,0],25:[9,0],30:[14,0],35:[16,2],40:[18,5],45:[18,9],50:[19,13]};
+const test=[['29,16','36,12',10,2],['27,09','32,48',9,2],['22,22','30,71',18,1]];
+function bar(name,count,total,warn){
+ return '<div class="row caption">'+name+'<b>'+count+' / '+total+'</b></div><div aria-hidden="true" class="meter"><i style="width:'+100*count/total+'%;background:'+(warn?'#ce6928':'#09897e')+'"></i></div>'
+}
+function update(){
+ const s=+$('slider').value,[tp,fp]=validation[s];
+ $('value').textContent=s+' cycles';
+ $('bars').innerHTML=bar('Cas repérés',tp,19,false)+bar('Fausses alertes',fp,81,true);
+ $('insight').textContent=(tp+fp)+' alertes au total. Cas manqués sur 19 — '+(19-tp)+'. '+(s===30?'Essayez 40 cycles et comparez le nombre de cas repérés.':'Écart face au seuil de 30 cycles — '+(tp>=14?'+':'−')+Math.abs(tp-14)+' cas repérés et +'+fp+' fausses alertes.');
+}
+$('slider').oninput=update;
+$('base').onclick=()=>{$('slider').value=30;update()};
+$('compare').onclick=()=>{$('slider').value=40;update()};
+const buttons=Array.from(document.querySelectorAll('#model button'));
+function choose(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('stats').innerHTML=['MAE · cycles','RMSE · cycles','Repérés sur 25','Fausses alertes'].map((title,j)=>'<div>'+title+'<strong>'+test[i][j]+'</strong></div>').join('')
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));update();choose(2);
+</script></html>

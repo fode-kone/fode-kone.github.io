@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentMatch • Mes candidatures</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#21203a;background:#f5f5f9;font:15px/1.5 "Segoe UI",sans-serif}header,section,dialog{background:white;border:1px solid #e4e3ed}main,.shell{width:min(1180px,93%);margin:auto}header{border-width:0 0 1px}.row,.shell,.cluster,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row,.shell{justify-content:space-between}.shell{min-height:74px}.brand{font-size:22px;letter-spacing:-1px;font-weight:750}.logo{background:#5546d9;border-radius:12px;padding:8px}.muted,small{color:#696980}small{font-size:13px}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.6px}h2{font-size:21px;letter-spacing:-.6px}main>.row{margin:34px 0 24px}button,input,select,textarea{font:inherit;border:1px solid #dddee9;padding:10px 15px;border-radius:10px;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button{font-weight:600;font-size:14px}button:hover,select:hover{border-color:#6557dc;background:#f7f6ff}.primary{background:#5546d9;color:white;border:1px solid transparent}.primary:hover{background:#4536bf}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:start}section,dialog{border-radius:20px;box-shadow:0 6px 12px #29204804;min-width:0}section{padding:24px}nav{gap:4px;padding-bottom:15px;border-bottom:1px solid #ecebf2}nav button{padding:7px 10px;border:none;color:#696980}nav [aria-pressed=true],.yes{background:#efedff;color:#4a37c2}#jobs{display:grid;gap:10px;margin-top:16px}.job{display:flex;align-items:center;gap:15px;text-align:left;padding:17px;border-radius:14px;min-width:0;width:100%}.job[aria-pressed=true]{border-color:#6150da;box-shadow:inset 0 0 0 1px #6150da;background:#faf9ff}.job span{min-width:0;overflow-wrap:anywhere}.job b{display:block;font-size:16px}.job small{display:block;font-weight:400}.monogram{width:46px;flex:none;text-align:center;border-radius:14px;font:bold 20px/46px Georgia}.job em{font-size:11px;font-style:normal;color:#68667c}.score{margin-left:auto;color:#4737b5;font:bold 17px 'Segoe UI';white-space:nowrap}#skills{margin-top:19px;border-top:1px solid #eeeef4;padding-top:16px}.chip{padding:5px 10px;border-radius:8px;font-size:13px;overflow-wrap:anywhere}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.no{background:#f5f5f9;color:#747489}#detail{overflow-wrap:anywhere}#detail p{margin-bottom:20px}.summary{display:flex;align-items:center;gap:17px;padding:18px;border-radius:15px;background:#282352;color:#fff;margin:20px 0}.summary small{color:#dfdbff}.ring{flex:none;padding:7px;border-radius:50%;background:conic-gradient(#adf2d9 var(--value),#ffffff24 0)}.ring span{display:block;text-align:center;width:75px;border-radius:50%;background:#282352;font:bold 19px/75px "Segoe UI"}label{display:block;font-size:14px;font-weight:600;margin:12px 0}label>*{margin-top:6px;display:block;width:100%;font-weight:400}.danger{color:#ad334b}dialog{width:min(460px,95vw);padding:24px}dialog::backdrop{background:#201c4670}footer{margin:24px 0 45px;color:#68667a;font-size:13px}#msg{color:#4536bf}#msg:not(:empty){margin-bottom:16px}textarea{resize:vertical}
+@media(max-width:930px){.grid{grid-template-columns:1fr}section{padding:16px}main>.row{margin:20px 0}.job{padding:12px;gap:10px}.job b{font-size:14px}.shell{padding:12px 0}.summary{padding:12px}.score{font-size:15px}nav button{font-size:13px;padding:6px}.cluster{gap:6px}}
+@media(max-width:400px){.monogram{display:none}.summary{gap:10px}button{padding:9px 10px}}
+</style>
+<header><div class="shell"><div class="cluster brand"><svg class="logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4"><path d="M1 4h22M7 4v17"/><path d="M13 10v11l9-11" stroke="#adf2d9"/></svg>TalentMatch</div><small id="mode"></small></div></header>
+<main><div class="row"><div><h1>Mes candidatures</h1><p class="muted" id="insight"></p></div><div class="cluster"><button id="download">↓ Export JSON</button><button id="add" class="primary">＋ Ajouter une offre</button></div></div>
+<div role="status" id="msg"></div>
+<div class="grid"><section><nav aria-label="Suivi"></nav><div id="jobs"></div><div id="skills" class="row"></div></section><section id="detail" tabindex="-1"></section></div>
+<footer>Offres de départ fictives · Classement par compétences déclarées, sans prédiction d’embauche. Les modifications restent sur cet appareil.</footer></main>
+<dialog><form id="form"><h2 id="title"></h2><div id="inputs"></div><div class="row"><button id="cancel" type="button">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog>
+<script>
+const $=q=>document.querySelector(q),dialog=$('dialog'),stages=['À étudier','Envoyée','Entretien','Clôturée'];
+const cloud=location.origin==='http://127.0.0.1:8766'&&location.protocol==='http:'&&location.search==='?serveur';
+let storage=null;
+try{
+ if(!['blob:','about:','data:'].includes(location.protocol)&&window.top===window){
+ const k='talent-match-probe-'+Date.now();localStorage.setItem(k,'1');localStorage.removeItem(k);storage=localStorage;
+ }
+}catch{}
+function uid(){
+ if(globalThis.crypto?.randomUUID)return crypto.randomUUID();
+ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+}
+const store='talent-match-v1',palette=['#ddf5eb','#ffebda','#e8e4ff','#fce0e8','#dcefff'];
+const seed=[
+ ['Data analyst','Sillage','Toulouse','SQL, Python, Excel, Power BI',1],
+ ['Développeur back-end','Modulio','Blagnac','Java, SQL, REST, Git, Docker',2],
+ ['Ingénieur données','Lunéo','Labège','Python, SQL, Git, Spark, Docker',0],
+ ['Analyste décisionnel','Orbel','Toulouse','SQL, Excel, Tableau',0],
+ ['Développeur front-end','Kanso','À distance','Git, JavaScript, React, CSS',0]
+].map(([job,org,city,skills,status],n)=>({job,org,city,skills,status,note:'',id:String(n)}));
+let rows=[],skills='SQL, Python, Excel, Java, Git, REST',filter=-1,selected='',busy=false;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const list=s=>[...new Set(s.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean))];
+function rate(r){
+ const terms=list(r.skills),mine=list(skills),matches=terms.filter(t=>mine.includes(t));
+ return {terms,matches,value:Math.round(100*matches.length/terms.length)};
+}
+async function request(path='',method='GET',body){
+ const res=await fetch('/api/jobs'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!res.ok)throw Error('API');return res.json()
+}
+function draw(){
+ const view=rows.filter(r=>filter<0||r.status===filter).sort((a,b)=>rate(b).value-rate(a).value);
+ const r=view.find(x=>x.id===selected)||view[0];selected=r?.id;
+ $('#mode').textContent=cloud?'● Serveur local · SQLite':storage?'● Démo locale · Navigateur':'● Démo en mémoire · Effacée à la fermeture';
+ if(!storage&&!cloud)$('footer').textContent='Démonstration temporaire sur offres fictives · Ne saisissez aucune donnée personnelle. Un rechargement efface les modifications.';
+ $('#insight').textContent=rows.length+' offres suivies · '+rows.filter(x=>x.status===2).length+' en entretien';
+ $('nav').innerHTML=['Toutes',...stages].map((s,i)=>'<button data-f="'+(i-1)+'" aria-pressed="'+(i-1===filter)+'">'+s+' '+rows.filter(x=>i===0||x.status===i-1).length+'</button>').join('');
+ $('#jobs').innerHTML=view.map(x=>`<button class="job" data-id="${esc(x.id)}" aria-pressed="${r===x}"><span class="monogram" style="background:${palette[rows.indexOf(x)%5]}">${esc(x.org[0].toUpperCase())}</span><span><b>${esc(x.job)}</b><small>${esc(x.org)} · ${esc(x.city)}</small><em>${stages[x.status]}</em></span><span class="score">${rate(x).value} %</span></button>`).join('')||'Aucune offre ici.';
+ $('#skills').innerHTML='<b>Mes compétences</b><button id="profile">Modifier le profil</button><div class="chips">'+skills.split(',').map(t=>'<span class="yes chip">'+esc(t)+'</span>').join('')+'</div>';
+ if(!r){$('#detail').innerHTML='Ajoutez une offre ou changez de filtre.';return}
+ const {value,matches,terms}=rate(r);
+ $('#detail').innerHTML=`<small>FICHE DE SUIVI</small><h2>${esc(r.job)}</h2><span class="muted">${esc(r.org)} · ${esc(r.city)}</span>
+ <div class="summary"><div class="ring" style="--value:${value}%"><span>${value} %</span></div><div><b>Compatibilité</b><br><small>${matches.length} sur ${terms.length} compétences du poste figurent dans votre profil.</small></div></div>
+ <b>Compétences demandées</b><div class="chips">${terms.map(t=>matches.includes(t)?'<span class="yes chip">✓ '+esc(t)+'</span>':'<span class="no chip">+ '+esc(t)+'</span>').join('')}</div>
+ <p class="muted">${terms.length===matches.length?'Toutes les compétences sont renseignées.':'À vérifier dans votre profil ou à développer — '+esc(terms.filter(t=>!matches.includes(t)).join(', '))+'.'}</p>
+ <label>Étape<select id="stage">${stages.map((s,i)=>'<option value="'+i+'" '+(r.status===i?'selected':'')+'>'+s+'</option>').join('')}</select></label>
+ <b>Notes</b><p class="muted">${esc(r.note||'Aucune note pour le moment.')}</p>
+ <div class="row"><button id="edit">Modifier la fiche</button><button class="danger" id="del">Supprimer</button></div>`;
+}
+async function commit(method,item){
+ if(busy)return;busy=true;
+ try{
+ const next=method==='POST'?[...rows,item]:method==='DELETE'?rows.filter(x=>x.id!==item.id):rows.map(x=>x.id===item.id?item:x);
+ if(cloud)await request(method==='POST'?'':'/'+item.id,method,method==='DELETE'?undefined:item);
+ else storage?.setItem(store,JSON.stringify(next));
+ rows=next;selected=item.id;if(method!=='DELETE')filter=-1;dialog.close();$('#msg').textContent='Suivi mis à jour.';draw();
+ }catch{alert('Enregistrement impossible. Vérifiez le stockage ou le serveur.');draw()}finally{busy=false}
+}
+function edit(r,profile){
+ $('#title').textContent=profile?'Mon profil':r?'Modifier la fiche':'Nouvelle offre';
+ $('#inputs').innerHTML=Object.entries(profile?{skills:'Compétences séparées par une virgule'}:{job:'Poste',org:'Organisation',city:'Lieu',skills:'Compétences séparées par une virgule',note:'Notes'}).map(([k,v])=>'<label>'+v+(k==='note'?'<textarea maxlength="500" name="note">'+esc(r?.note||'')+'</textarea>':'<input required maxlength="200" name="'+k+'" value="'+esc(profile?skills:r?.[k]||'')+'">')+'</label>').join('');
+ $('#form').onsubmit=e=>{
+ e.preventDefault();const data=Object.fromEntries(new FormData(e.target));for(const k in data)data[k]=data[k].trim();
+ if(!list(data.skills).length||(!profile&&(!data.job||!data.org||!data.city)))return alert('Complétez les champs requis.');
+ if(profile){try{storage?.setItem(store+'-profile',data.skills)}catch{return alert('Stockage indisponible.')}skills=data.skills;dialog.close();draw();return}
+ commit(r?'PUT':'POST',{id:r?.id||uid(),status:r?.status??0,...data});
+ };dialog.showModal()
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b||busy)return;
+ const r=rows.find(x=>x.id===selected);
+ if(b.dataset.f){filter=Number(b.dataset.f);draw()}
+ if(b.dataset.id){selected=b.dataset.id;draw();if(innerWidth<=930)$('#detail').scrollIntoView()}
+ if(b.id==='edit')edit(r);if(b.id==='add')edit();if(b.id==='profile')edit(null,true);
+ if(b.id==='cancel')dialog.close();
+ if(b.id==='del'&&confirm('Supprimer cette fiche ?'))commit('DELETE',r);
+ if(b.id==='download'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({skills,stages,rows},null,2)],{type:'application/json'}));a.download='candidatures.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+};
+document.onchange=e=>{if(e.target.id==='stage')commit('PUT',{...rows.find(r=>r.id===selected),status:Number(e.target.value)})};
+(async()=>{try{skills=storage?.getItem(store+'-profile')||skills;rows=cloud?await request():JSON.parse(storage?.getItem(store)||'null')||seed;draw()}catch{$('#msg').textContent='Chargement impossible. Vérifiez votre serveur ou le stockage.';$('#add').disabled=$('#download').disabled=true}})();
+</script></html>
