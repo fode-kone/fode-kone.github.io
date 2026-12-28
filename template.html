@@ -1,11 +1,38 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f7f2"><title>Fodé Koné — Data & développement · Toulouse</title><meta name="description" content="Étudiant en BUT Informatique à Toulouse. Cinq projets à essayer, de la maintenance prédictive au traitement de données. Stage à partir d’avril 2027."><style>@@CSS@@</style></head>
-<body><header><a class="brand" href="#top" aria-label="Fodé Koné">FK<i></i></a><nav><a href="#projects" data-en="Projects">Projets</a><a href="#lab" data-en="SQL lab">Atelier SQL</a><a href="#about" data-en="Experience">Parcours</a><a href="#contact">Contact</a></nav><div class="flex"><button id="lang" class="lang" aria-label="Switch to English">EN</button><button class="button ghost" id="recruit"><span data-en="Recruiter view">Mode recruteur</span> ↗</button></div></header>
-<main id="top"><div class="wrap"><section class="hero"><div class="intro"><span class="label" data-en="12-week internship · April 2027">Stage de 12 semaines · Avril 2027</span>
-<h1>Fodé<br><em>Koné</em></h1>
-<p class="lead" data-en="Computer science student in Toulouse. I build applications that help people make decisions with data.">Étudiant en BUT Informatique à Toulouse. Je développe des applications pour aider à prendre des décisions à partir des données.</p>
-<div class="actions"><a href="#projects" class="button"><span data-en="Explore projects">Voir mes projets</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2V22M4 13L12 21L20 13"/></svg></a>
-<a class="text cv" download="CV_Fode_Kone.pdf"><span data-en="Résumé (FR)">Mon CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1V16M5 9L12 16L19 9M3 16v5h18v-5"/></svg></a></div></div>
-<figure class="pic">
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090e"><title>Fodé Koné — Data, IA & développement · Toulouse</title>
+<meta name="description" content="Six applications interactives, de la maintenance prédictive au tri de tickets. Étudiant en BUT Informatique à Toulouse, je cherche un stage de 12 semaines en avril 2027.">
+<style>@@CSS@@</style></head>
+<body id="top">
+<header class="wrap">
+<a href="#top" class="brand"><img src="@@PORTRAIT@@" alt=""><b>FK<span>.</span></b></a>
+<nav><a href="#projects" data-en="Apps">Applications</a><a href="#lab" data-en="Lab">Laboratoire</a><a href="#about" data-en="Experience">Parcours</a><a href="#contact">Contact</a></nav>
+<div class="right"><button id="launcher" aria-label="Accès rapide"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button>
+<button id="lang">EN</button><button id="recruit" class="ghost"><span data-en="Recruiter view">Mode recruteur</span> ↗</button></div></header>
+<main><div class="wrap"><section class="hero">
+<div class="intro"><span class="available" data-en="12-week internship · April 2027">Stage de 12 semaines · Avril 2027</span>
+<h1>Fodé Koné<span>.</span></h1>
+<h2 data-en="Data & AI developer">Développeur Data & IA</h2>
+<p data-en="I study computer science in Toulouse. I build tools that spot engine wear, clean up orders and route support requests.">Étudiant en BUT Informatique à Toulouse. Je développe des outils pour anticiper les pannes et automatiser le traitement des données.</p>
+<div class="actions"><a class="btn" href="#projects"><span data-en="Explore 6 apps">Explorer mes 6 apps</span><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+<a class="ghost cv" download="CV_Fode_Kone.pdf"><span data-en="Résumé (FR)">Mon CV</span><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg></a></div>
+</div>
+<div class="visual">
+<button id="expand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><span data-en="3D studio">Studio 3D</span></button>
+<canvas id="sculpt" tabindex="0" role="img" aria-label="Sculpture 3D interactive · Drag or use arrow keys"></canvas>
+<div class="sculptTools"><div class="shape" role="group" aria-label="Forme 3D"><button data-shape="0" aria-pressed="true" data-en="Knot">Nœud</button><button data-shape="1" data-en="Sphere">Sphère</button><button data-shape="2" data-en="Helix">Hélice</button></div><button id="motion"></button></div>
+<span class="drag" data-en="↔ Drag to rotate">↔ Glisser pour pivoter</span></div>
+</section>
+<section id="projects"><div class="sectionHead"><h2 data-en="Applications">Applications</h2><sup id="total">06</sup>
+<div class="filters"><button data-filter="all" data-en="All">Tout</button><button data-filter="ml" data-en="AI">IA</button><button data-filter="data">Data</button><button data-filter="dev" data-en="Web & networks">Web & réseaux</button></div></div>
+<div id="grid"></div></section>
+<section id="lab" class="sec">
+<span class="kicker" data-en="02 / Interactive lab">02 / Laboratoire interactif</span>
+<div class="labs"><article><div class="symbol">&gt;_</div><h2 data-en="SQL playground">Atelier SQL</h2><p data-en="Change a query, filter orders and check the results across three exercises.">Modifiez une requête, filtrez les commandes et vérifiez le résultat sur trois exercices.</p><button class="ghost" data-app="6"><span data-en="Run a query">Exécuter une requête</span> ↗</button></article>
+<article><div class="symbol">⌘</div><h2 data-en="Find a match">Testez votre offre</h2><p data-en="Paste a job description to find the most relevant projects. Matching runs locally using keywords.">Collez une offre pour retrouver les projets les plus pertinents par mots-clés, directement dans votre navigateur.</p><button class="ghost" id="match"><span data-en="Match skills">Comparer les compétences</span> ↗</button></article></div></section>
+<div class="wrap"><section class="sec bio" id="about"><div><span class="mono kicker" data-en="03 / Experience">03 / Parcours</span><h2 data-en="From the warehouse to the database.">Du stock à la base de données.</h2>
+<p data-en="At Rentrée Discount, I picked orders. At IT World, I worked on the website where customers place them. Seeing both sides made me curious about the data behind each product.">Chez Rentrée Discount, je préparais les commandes. Chez IT World, j’ai développé le site sur lequel les clients passent les leurs. Ces deux expériences m’ont amené à m’intéresser aux données derrière chaque produit.</p><figure class="pic">
 <svg viewBox="0 0 540 500" role="img" aria-label="Fodé Koné">
 <defs><clipPath id="arc"><path d="M36 469V262a234 234 0 0 1 468 0v207Z"/></clipPath>
 <clipPath id="person"><path d="M4 380L12 354L24 319Q35 285 64 270L108 246L156 234L173 222L179 207L179 201L166 181Q154 182 157 150L160 143L151 112Q144 76 164 56Q172 41 188 38L198 33L211 34L225 29L235 32L238 30L251 41L256 42L260 48Q276 53 280 80L284 91L282 101L284 105L278 131L284 141Q292 171 277 174L268 196L268 202L278 213L286 229L336 244L380 264Q405 278 421 314L442 380Z"/></clipPath>
@@ -13,54 +40,22 @@
 <g clip-path="url(#arc)"><rect width="540" height="500" fill="#2147f4"/><rect width="540" height="500" fill="url(#dots)"/>
 <g fill="none" stroke="#fff" opacity=".48" transform="rotate(-27 270 250)">@@ELLIPSES@@</g>
 <g transform="translate(7 28) scale(1.165)"><image href="@@PORTRAIT@@" width="450" height="380" clip-path="url(#person)" style="filter:grayscale(1) contrast(1.18) brightness(1.13)"/></g></g>
-<g class="star" fill="#d7ff56" stroke="#14151b" stroke-width="1.8">@@STAR@@</g>
-<g stroke="#191919" stroke-width="1.5"><path d="M10 105h22m-11 -11v22M511 453h22m-11 -11v22"/></g></svg>
-<span class="sticker">DATA + SOFTWARE</span><span class="sig mono"><i></i> Toulouse, FR</span></figure></section>
-<div class="stripe"><span>Python</span><i>✳</i><span>SQL</span><i>✳</i><span>Java</span><i>✳</i><span>Power BI</span><i>✳</i><span>JavaScript</span><i>✳</i><span>PHP</span></div>
-<section class="sec" id="projects"><span class="kicker mono" data-en="01 / Selected work">01 / Sélection de travaux</span><h2><span data-en="Five projects">Cinq projets</span> <em data-en="to explore.">à tester.</em></h2>
-<div class="showcase"><div><div class="list"></div></div><article id="project" aria-live="polite"></article></div></section></div>
-<section class="lab" id="lab"><div class="wrap between"><div><span class="mono" data-en="02 / Interactive lab">02 / Atelier interactif</span><h2 style="margin-top:15px" data-en="Your turn to query.">À vous de jouer.</h2><p data-en="Explore a small fictional sales dataset. Edit a SQL query and see how the results change.">Explorez un jeu de commandes fictives. Modifiez une requête SQL et comparez les résultats.</p><button class="button lime" id="query"><span data-en="Start the SQL lab">Ouvrir l’atelier SQL</span> ↗</button></div><span class="sql" aria-hidden="true">SQL.</span></div></section>
-<div class="wrap"><section class="sec bio" id="about"><div><span class="mono kicker" data-en="03 / Experience">03 / Parcours</span><h2 data-en="From the warehouse to the database.">Du stock à la base de données.</h2>
-<p data-en="At Rentrée Discount, I picked orders. At IT World, I worked on the website where customers place them. Seeing both sides made me curious about the data behind each product.">Chez Rentrée Discount, je préparais les commandes. Chez IT World, j’ai développé le site sur lequel les clients passent les leurs. Ces deux expériences m’ont amené à m’intéresser aux données derrière chaque produit.</p></div>
+</svg></figure></div>
 <div class="timeline"><article><span class="dates" data-en="April — June 2026 / Colomiers">Avril — Juin 2026 / Colomiers</span><h3 data-en="Web development internship · IT World">Stage de développement web · IT World</h3><p data-en="Ten weeks building an online store in PHP and MySQL. Product imports via Icecat, description generation via Groq and deployment on Linux and Apache.">Dix semaines pour développer une boutique en PHP et MySQL. Import du catalogue via Icecat, génération de descriptions avec Groq et déploiement sous Linux et Apache.</p></article>
 <article><span class="dates" data-en="Summers 2025 and 2026">Étés 2025 et 2026</span><h3 data-en="Warehouse operations · Rentrée Discount">Logistique · Rentrée Discount</h3><p data-en="Goods receipt, storage, order picking and packing.">Réception, mise en stock, préparation et conditionnement de commandes.</p></article>
 <article><span class="dates" data-en="2023 — Present / IUT de Toulouse">2023 — Aujourd’hui / IUT de Toulouse</span><h3 data-en="Computer science · BUT">BUT Informatique</h3><p data-en="Data management track. DUT obtained in 2026. Coursework in Java, Oracle and data analysis with Power BI.">Parcours gestion et exploitation des données. DUT obtenu en 2026. Travaux universitaires en Java, Oracle et analyse de données avec Power BI.</p></article></div></section></div></main>
-<footer id="contact" class="dark"><div class="wrap"><div class="sec"><span class="mono kicker" data-en="04 / Contact · Internship in April 2027">04 / Contact · Stage en avril 2027</span><a class="email" href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a><div class="links"><b>Fodé Koné © 2026</b><a href="https://github.com/fode-kone" target="_blank" rel="noopener">GitHub ↗</a><a class="cv" download="CV_Fode_Kone.pdf" data-en="Résumé (FR) ↓">Télécharger le CV ↓</a><a href="#top" data-en="Back to top ↑">Retour en haut ↑</a></div></div></div></footer>
+<footer id="contact" class="dark"><div class="wrap"><div class="sec"><span class="kicker" data-en="04 / Contact · Internship in April 2027">04 / Contact · Stage en avril 2027</span><a class="email" href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a><div class="links"><b>Fodé Koné © 2026</b><a href="https://github.com/fode-kone" target="_blank" rel="noopener">GitHub ↗</a><a class="cv" download="CV_Fode_Kone.pdf" data-en="Résumé (FR) ↓">Télécharger le CV ↓</a><a href="#top" data-en="Back to top ↑">Retour en haut ↑</a></div></div></div></footer>
+<dialog id="studio" aria-label="Studio 3D"><div class="demohead"><b>FK / Studio 3D</b><button id="leave" aria-label="Quitter le studio">×</button></div>
+<div id="space"></div><div class="tune">
+<label><span data-en="Hue">Teinte</span><input id="hue" type="range" min="0" max="360" value="0"></label>
+<label>Zoom<input id="zoom" type="range" min="50" max="145" value="100"></label>
+<label><span data-en="Speed">Vitesse</span><input id="rate" type="range" min="10" max="300" value="100"></label>
+<button class="btn" id="png" data-en="Save PNG ↓">Exporter en PNG ↓</button></div></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="demohead"><b id="heading"></b><div id="options"></div><button id="exit" aria-label="Fermer">×</button></div><div id="panel"></div></dialog>
+
 <script>
-const data=@@APPS@@,photos=@@IMAGES@@,movies=@@VIDEOS@@,cv="@@CV@@";
-const $=q=>document.querySelector(q),dialog=$('#modal'),panel=$('#panel');
-let en=false,n=0;
-const t=(f,e)=>en?e:f;
-const work=[
-['AeroPredict','Machine learning','Machine learning','Python · scikit-learn · PostgreSQL','Quel moteur examiner en premier ?','Which engine should we check first?','Sur les données simulées NASA C-MAPSS, trois modèles estiment la durée de vie restante. Modifiez le seuil pour voir combien de cas sont détectés et combien de fausses alertes apparaissent.','Three models estimate the remaining life of simulated engines from NASA C-MAPSS. Change the threshold to compare missed cases with false alarms.','Sur 100 moteurs de test, la forêt aléatoire atteint une erreur absolue moyenne de 22,22 cycles. Usage pédagogique uniquement.','On 100 test engines, the random forest achieved a mean absolute error of 22.22 cycles. Educational demo only.','#b9ceea'],
-['DataFlow','Ingénierie des données','Data engineering','Python · SQLite · JavaScript','Quelle commande faut-il écarter ?','Which orders should be excluded?','Un doublon suffit à gonfler le chiffre d’affaires. Inspectez les corrections, filtrez les rejets et exportez les commandes validées.','A single duplicate can inflate revenue. Review fixes, filter rejected rows and export validated orders.','Sur 120 lignes fictives, 102 sont retenues, dont 30 après correction, et 18 sont isolées.','Of 120 sample records, 102 pass, including 30 after correction. The other 18 are set aside.','#cae9dd'],
-['NetGuard','Réseaux et systèmes','Network monitoring','JavaScript · SVG · Playwright','Où commence l’incident ?','Where does the incident start?','Suivez la disponibilité de neuf équipements sur une carte interactive. Rejouez un incident, examinez les mesures et acquittez une alerte.','Follow nine devices on an interactive map. Replay an incident, inspect metrics and acknowledge an alert.','279 observations simulées sur 30 minutes. Aucun réseau réel n’est interrogé.','279 simulated observations over 30 minutes. No real network is contacted.','#b7c8e5'],
-['TalentMatch','Développement web','Web development','Python · SQLite · JavaScript','À quelle offre répondre ensuite ?','Which opening fits best?','Comparez les compétences demandées à votre profil et faites avancer une candidature. Chaque score repose sur les compétences communes.','Compare required skills with your profile and move an application forward. Every score is based on matching skills.','Cinq offres fictives. La démo intégrée est temporaire. Une API locale permet la persistance dans la version serveur.','Five fictional jobs. This preview is temporary. The server edition adds persistence through a local API.','#e2d6f7'],
-['Commerce360','Aide à la décision','Business intelligence','JavaScript · SVG · Analyse de séries temporelles','Que faut-il remettre en stock ?','What should be restocked?','Comparez ventes et marges entre trois magasins. Examinez les douze références et confrontez une prévision à sept jours aux ventes observées.','Compare sales and margins across three shops. Explore twelve products and compare a seven-day forecast to observed sales.','Données de vente synthétiques. Les suggestions de réassort dépendent des hypothèses du modèle.','Synthetic sales data. Replenishment estimates depend on model assumptions.','#efd9ac']];
-document.querySelectorAll('[data-en]').forEach(x=>x.dataset.fr=x.textContent);
-document.querySelectorAll('.cv').forEach(x=>x.href=cv);
-function render(){
- document.documentElement.lang=en?'en':'fr';$('#lang').textContent=en?'FR':'EN';$('#lang').ariaLabel=t('Switch to English','Passer en français');$('#exit').ariaLabel=t('Fermer','Close');
- document.querySelectorAll('[data-en]').forEach(x=>x.textContent=x.dataset[en?'en':'fr']);
- $('.list').innerHTML=work.map((a,i)=>`<button class="item" aria-pressed="${i===n}"><span class="num">0${i+1}</span><div><b>${a[0]}</b><span>${t(a[1],a[2])}</span></div><strong>→</strong></button>`).join('');
- document.querySelectorAll('.item').forEach((el,i)=>el.onclick=()=>{n=i;render();document.querySelectorAll('.item')[n].focus({preventScroll:true})});
- const a=work[n],demo=t('Essayer','Try demo'),movie=t('Voir la vidéo','Watch video');
- $('#project').innerHTML=`<div class="case"><button class="screen" style="background:${a[10]}" aria-label="${demo} ${a[0]}"><img alt="${a[0]}" src="${photos[n]}" width="1366" height="840" style="height:auto"><i>↗</i></button><h3>${t(a[4],a[5])}</h3><code>${en?a[3].replace('Analyse de séries temporelles','Time series analysis'):a[3]}</code><p>${t(a[6],a[7])}</p><div class="actions"><button class="button" id="demo">${demo} ${a[0]} ↗</button><button class="text" id="film">▷ ${movie}</button></div><a class="text" style="margin-top:16px" href="https://github.com/fode-kone/${a[0]}" target="_blank" rel="noopener">${t("Code sur GitHub","Source on GitHub")} ↗</a><div class="note">${t(a[8],a[9])}</div></div>`;
- $('#demo').onclick=$('.screen').onclick=()=>openApp(n);
- $('#film').onclick=()=>{show(a[0]+' · '+t('Vidéo','Video')+' (FR)');let v=document.createElement('video');v.src=movies[n];v.controls=true;v.playsInline=true;v.autoplay=true;panel.append(v)};
-}
-function show(title,big=true){dialog.classList.toggle('full',big);$('#heading').textContent=title;$('#options').replaceChildren();panel.replaceChildren();dialog.showModal()}
-function openApp(i){
- const name=i===5?t('Atelier SQL','SQL lab'):work[i][0];
- show(name+(en&&i<5?' · FR':''));const f=document.createElement('iframe');f.title=name;
- f.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox');f.onload=()=>{if(i===5)f.contentWindow.postMessage({lang:en?'en':'fr'},'*')};
- const src=new TextDecoder().decode(Uint8Array.from(atob(data[i]),c=>c.charCodeAt(0)));
- f.srcdoc=src;panel.append(f);
- const a=document.createElement('a');a.textContent=t('Télécharger ↓','Download ↓');a.download=name+'.html';a.href='data:text/html;base64,'+data[i];$('#options').append(a)
-}
-$('#lang').onclick=()=>{en=!en;render()};$('#query').onclick=()=>openApp(5);
-$('#recruit').onclick=()=>{show(t('Mode recruteur','Recruiter view'),false);
- panel.innerHTML=`<section class="quick"><h2>Fodé Koné</h2><p><b>${t('Stage conventionné de 12 semaines dès avril 2027','12-week internship from April 2027')}</b><br>Toulouse · Data / IA / SQL</p><p>${t('3ᵉ année de BUT Informatique à Toulouse. Stage de 10 semaines chez IT World en 2026, du développement PHP et MySQL au déploiement sur Linux.','Third-year computer science student in Toulouse. Ten-week placement at IT World in 2026, covering PHP and MySQL development through deployment on Linux.')}</p><p>${t('Je souhaite poursuivre en master MIAGE en alternance dès septembre 2027.','I plan to pursue a MIAGE master’s degree on a work-study basis starting September 2027.')}</p><a href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a><div class="actions"><a class="button" download="CV_Fode_Kone.pdf" href="${cv}">${t('Mon CV','Résumé (FR)')} ↓</a><button class="text" id="fast">AeroPredict ↗</button></div></section>`;$('#fast').onclick=()=>{dialog.close();openApp(0)}};
-$('#exit').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(!dialog.open){panel.replaceChildren();$('#options').replaceChildren()}});render();
+const data=@@APPS@@,photos=@@IMAGES@@,movies=@@VIDEOS@@,pdf="@@CV@@";
+@@SCULPTURE@@
+@@GALLERY@@
+@@INTERFACE@@
 </script></body></html>

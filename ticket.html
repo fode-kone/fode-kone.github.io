@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TicketLens · Routage de tickets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d1c;color:#f5f4ff;font:16px/1.5 system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 30% 0%,#322653,transparent 58%)}main{width:min(1080px,93%);margin:auto;padding:28px 0 52px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:bold;font-size:21px}i{color:#d0adff}h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.06em;line-height:1.04;margin:40px 0 14px}small,aside,p{color:#c3bdd5}small,aside{font-size:14px}section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 18px}article{padding:clamp(16px,2.4vw,32px);border:1px solid #ffffff21;border-radius:20px;background:#1a162ae6;min-width:0}textarea,select,button{font:inherit;border:1px solid #51466a;color:inherit;background:#110d1f;border-radius:10px;padding:10px 14px}textarea{width:100%;margin:16px 0 6px;resize:vertical;min-height:135px;font-size:18px}button{cursor:pointer;font-size:14px}button:hover{border-color:#dbb8ff}button.primary{background:#d6b8ff;color:#160c28;font-weight:650}button:disabled{opacity:.55}select{font-size:14px;max-width:100%}.samples{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 20px}.samples button{background:transparent;padding:6px 10px}h2{font-size:30px;letter-spacing:-.04em;margin:8px 0;line-height:1.15;color:#d9bcff}.bar{height:7px;background:#342d4a;border-radius:10px;margin:5px 0 12px}.bar div{height:100%;background:linear-gradient(90deg,#9847fb,#e3bcff);border-radius:8px;transition:width .25s}.words{overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer}details{margin-top:20px}strong{font-size:14px;color:#dac6ff}p{margin:8px 0 14px}hr{border:none;border-top:1px solid #ffffff20;margin:24px 0 14px}
+@media(max-width:750px){section{grid-template-columns:1fr}main{padding-top:16px}h1{margin-top:24px}textarea{min-height:95px}.samples{margin-bottom:10px}}
+</style></head>
+<body><main><header><span><i>◈</i> TicketLens</span><small id="count"></small></header>
+<h1>Qui peut résoudre ce ticket ?</h1>
+<p>Décrivez un incident en français. Le modèle propose une équipe et montre les mots qui ont pesé dans son choix.</p>
+<section><article><label for="msg"><b>Message reçu</b></label><textarea id="msg" maxlength="800" spellcheck="false"></textarea>
+<div class="samples" id="samples"></div>
+<div class="row"><small id="len"></small><button class="primary" id="go">Analyser le ticket →</button></div><hr>
+<label for="team">Apprendre de votre correction</label>
+<p><small>Choisissez l’équipe attendue pour ajouter cet exemple à la session.</small></p>
+<div class="row"><select id="team"></select><button id="learn">Entraîner</button><button id="reset">Réinitialiser</button></div></article>
+<article id="output" aria-live="polite"><small>ORIENTATION PROPOSÉE</small><h2 id="winner"></h2><p id="reason"></p><div id="bars"></div>
+<strong>Indices les plus utiles</strong><p class="words" id="clues"></p><small>Scores relatifs du modèle, sans garantie de précision. La décision reste humaine.</small></article></section>
+<aside id="status" role="status"></aside>
+<details><summary>Comment fonctionne le modèle ?</summary>
+<p>Un classifieur bayésien naïf multinomial est entraîné dans votre navigateur sur 48 messages fictifs répartis en quatre catégories. Il compare les fréquences des mots avec un lissage de Laplace et des probabilités initiales égales. Les indices correspondent aux mots plus fréquents dans la première catégorie que dans la seconde.</p>
+<p>Avec moins de deux mots reconnus, un score inférieur à 55 % ou moins de 15 points d’écart, la demande passe en revue manuelle. Ces règles sont illustratives. Les négations, les fautes et les demandes multiples peuvent induire le modèle en erreur. Aucune donnée n’est transmise ni conservée après fermeture. Utilisez des exemples fictifs.</p></details></main>
+<script>
+const corpus={
+'Réseau':['wifi instable bureau','internet coupe réseau lent','réseau wifi inaccessible','vpn déconnecté à distance','aucun accès internet','wifi coupe en réunion','connexion vpn lente','signal réseau absent','débit internet faible','serveur réseau inaccessible','connexion internet instable','routeur wifi hors ligne'],
+'Comptes et accès':['mot de passe oublié','compte utilisateur bloqué','réinitialiser mon mot de passe','identifiant inconnu connexion refusée','accès refusé au compte','code de connexion absent','débloquer mon compte','droits utilisateur insuffisants','compte désactivé','autorisation accès dossier','mot de passe expiré','identifiant oublié compte verrouillé'],
+'Facturation':['facture en double','paiement refusé carte','remboursement commande annulée','prélèvement en double','débit carte bancaire','erreur montant facture','facture manquante abonnement','demande de remboursement','paiement en double','abonnement prélevé deux fois','prix facture incorrect','paiement commande carte'],
+'Matériel':['écran noir ordinateur','imprimante hors service','clavier ordinateur cassé','écran cassé portable','batterie ne charge plus','ordinateur portable ne démarre plus','imprimante papier bloqué','souris sans fil cassée','clavier sans fil','batterie déchargée ordinateur','écran externe clignote','imprimante en panne']};
+const names=Object.keys(corpus),$=id=>document.getElementById(id);
+const examples={'Wi-Fi':'Le Wi-Fi du bureau est instable et internet coupe en réunion.','Facture':'Le montant de ma facture est incorrect. Le paiement a été prélevé en double.','Accès':'Mon compte est bloqué et mon mot de passe a expiré.','Matériel':'Mon écran reste noir et le clavier est cassé.','Inconnu':'Bonjour, pouvez-vous m’aider demain ?'};
+function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/wi[ -]fi/g,'wifi').match(/[a-z]{3,}/g)?.filter(x=>!['est','mon','les','des','une','mes','que','par','sur','plus','pour','pas','aux','dans','avec','sans','pouvez','vous','depuis','deux'].includes(x))||[]}
+let added=[];
+function predict(text){
+ const vocab=new Set(), models=names.map((n,k)=>{
+ const counts=new Map(), samples=corpus[n].concat(added.filter(x=>x.i===k).map(x=>x.text));
+ const tokens=words(samples.join(' '));for(const w of tokens){vocab.add(w);counts.set(w,(counts.get(w)||0)+1)}
+ return {n,counts,total:tokens.length}
+ });
+ const tokens=[...new Set(words(text).filter(w=>vocab.has(w)))];
+ const ll=(m,w)=>Math.log(((m.counts.get(w)||0)+1)/(m.total+vocab.size));
+ for(const m of models)m.score=tokens.reduce((s,w)=>s+ll(m,w),0);
+ models.sort((a,b)=>b.score-a.score);
+ const sum=models.reduce((s,m)=>s+Math.exp(m.score),0);
+ models.forEach(m=>m.p=Math.exp(m.score)/sum);
+ const [a,b]=models,delta=w=>ll(a,w)-ll(b,w);
+ return {models,known:tokens.length,manual:tokens.length<2||a.p<.55||a.p-b.p<.15,clues:tokens.filter(w=>delta(w)>.1).sort((x,y)=>delta(y)-delta(x)).slice(0,6)}
+}
+function run(){
+ const {models,known,manual,clues}=predict($('msg').value);
+ $('winner').textContent=manual?'Revue manuelle':models[0].n;
+ $('reason').textContent=known<2?'Trop peu de mots reconnus. Précisez le problème.':manual?'Plusieurs équipes sont plausibles. Demandez une précision.':known+' mots reconnus. Première alternative : '+models[1].n.toLowerCase()+'.';
+ $('clues').textContent=clues.join('  ·  ')||'Aucun indice distinctif.';
+ $('bars').innerHTML=models.map(m=>'<div class="row"><span>'+m.n+'</span><b>'+Math.round(m.p*100)+' %</b></div><div class="bar"><div style="width:'+100*m.p+'%"></div></div>').join('');
+ $('count').textContent='Modèle local · '+(48+added.length)+' exemples';
+ $('len').textContent=$('msg').value.length+' / 800';
+ $('learn').disabled=words($('msg').value).length<2||added.some(x=>x.text===$('msg').value.trim());
+}
+$('team').innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+for(const [name,text] of Object.entries(examples)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('msg').value=text;run()};$('samples').append(b)}
+$('learn').onclick=()=>{added.push({i:+$('team').value,text:$('msg').value.trim()});$('status').textContent='Exemple ajouté pour '+names[+$('team').value]+'. Scores recalculés.';run()};
+$('reset').onclick=()=>{added=[];$('status').textContent='Modèle initial restauré.';run()};
+$('msg').oninput=()=>{$('status').textContent='';run()};$('go').onclick=()=>{run();$('output').scrollIntoView({block:'nearest'});$('status').textContent='Analyse terminée. '+$('winner').textContent+'.'};
+$('samples').firstChild.click();
+</script></body></html>
