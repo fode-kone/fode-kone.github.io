@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier SQL</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f2;color:#131418;font:16px/1.45 Arial,sans-serif;margin:0}main{max-width:1070px;margin:auto;padding:clamp(16px,4vw,48px)}
+h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.06em;line-height:1;margin:18px 0}p,h2{margin:0 0 12px}h2{font-size:20px;letter-spacing:-.5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,code,table,textarea{font:14px/1.55 Consolas,monospace}small,code{color:#2147f4}button,select{font:bold 14px Arial,sans-serif;color:inherit;padding:12px;border:1px solid #cccdd1;border-radius:6px;max-width:100%;background:transparent;cursor:pointer}button:hover,select:hover{border-color:#2147f4}#go{background:#2147f4;color:white;border:1px solid #2147f4;padding-inline:20px}#go:hover{background:#112eab}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:25px;margin:26px 0}section,aside{min-width:0}textarea{width:100%;font-size:16px;resize:vertical;min-height:180px;padding:20px;background:#131418;color:#fff;border:0;border-radius:10px;display:block;margin:16px 0 10px;tab-size:2}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:7px 10px;border-bottom:1px solid #dedfda}th{font-weight:bold;background:#e9e9e5}td:last-child,th:last-child{text-align:right}#output th{background:#e2e8ff;color:#2147f4}#output{margin:14px 0}.scroll{overflow:auto}#msg{font-size:14px;font-weight:bold;color:#2147f4}#task{font-size:17px;margin-top:12px}summary{cursor:pointer;font-size:14px;font-weight:bold}details{margin-top:16px;font-size:14px;color:#434450}details p{margin:10px 0}
+@media(max-width:740px){.grid{grid-template-columns:1fr}table{font-size:13px}td,th{padding:7px 5px}textarea{padding:12px;font-size:14px}}
+</style>
+<main><div class="row"><small>FK &nbsp; / &nbsp; SQL &nbsp; 01–03</small><button id="lang">EN</button></div>
+<h1 id="heading"></h1><p id="intro"></p>
+<div class="grid"><section>
+<select id="level" aria-label="Exercice / Exercise"></select>
+<p id="task"></p>
+<textarea id="query" aria-label="SQL" spellcheck="false" autocapitalize="off"></textarea>
+<div class="row"><button id="reset"></button><button id="go"></button></div>
+<details><summary id="help"></summary><p id="rules"></p><code>SELECT id, ville, euros FROM commandes WHERE euros &gt; 50 ORDER BY euros DESC LIMIT 3</code></details>
+</section>
+<aside><h2 id="results"></h2><div id="msg" role="status"></div><div id="output" class="scroll"></div><h2 id="data"></h2><div id="source" class="scroll"></div></aside></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let en=false;
+const t=(fr,uk)=>en?uk:fr;
+const rows=[['Toulouse',85],['Bordeaux',62],['Toulouse',140],['Lyon',45],['Lyon',105],['Toulouse',52],['Bordeaux',115],['Lyon',30]].map(([ville,euros],i)=>({id:i+1,ville,euros}));
+const fields=['id','ville','euros'];
+const lessons=[
+ ['Filtrer','Filter','Affichez les identifiants et les montants des commandes de Toulouse, dans l’ordre des identifiants.','List order IDs and amounts for Toulouse, ordered by ID.',"SELECT id, euros\nFROM commandes\nWHERE ville = 'Toulouse'\nORDER BY id;",[[1,85],[3,140],[6,52]]],
+ ['Classer','Rank','Trouvez les deux plus grosses commandes. Affichez la ville puis le montant, par ordre décroissant.','Find the two largest orders. Show city and amount, highest amount first.',"SELECT ville, euros\nFROM commandes\nORDER BY euros DESC\nLIMIT 2;",[['Toulouse',140],['Bordeaux',115]]],
+ ['Regrouper','Group','Calculez le total par ville, du plus élevé au plus faible.','Calculate sales per city, highest total first.',"SELECT ville, SUM(euros)\nFROM commandes\nGROUP BY ville\nORDER BY SUM(euros) DESC;",[['Toulouse',277],['Lyon',180],['Bordeaux',177]]]
+];
+function solve(sql){
+ const fail=reason=>{throw Error(reason)};
+ const syntax=t('Syntaxe non prise en charge. Consultez les règles sous l’éditeur.','Unsupported syntax. Check the rules below the editor.');
+ if(sql.length>1200)fail(syntax);
+ const token=/\s+|[A-Za-z_][A-Za-z_0-9]*|'[^']*'|\d+|>=|<=|<>|[(),;=><*]/y;
+ let i=0,tokens=[];
+ while(i<sql.length){
+  token.lastIndex=i;
+  const m=token.exec(sql);if(!m)fail(syntax);
+  if(m[0].trim())tokens.push(m[0][0]==="'"?m[0]:m[0].toLowerCase());
+  i=token.lastIndex;
+ }
+ let at=0;
+ const eat=x=>tokens[at]===x&&++at;
+ const need=x=>{if(!eat(x))fail(t('Élément attendu — ','Expected — ')+x)};
+ function col(){const f=tokens[at++];if(!fields.includes(f))fail(t('Colonnes possibles — ','Available columns — ')+fields.join(', '));return f}
+ function expr(){if(!eat('sum'))return col();need('(');need('euros');need(')');return 'SUM(euros)'}
+ need('select');
+ let cols=[];
+ if(eat('*'))cols=fields;
+ else{do{cols.push(expr())}while(eat(','))}
+ need('from');need('commandes');
+ let data=rows.slice();
+ if(eat('where')){
+  const f=col(),op=tokens[at++],raw=tokens[at++];
+  if(!['=','<>','<','>','<=','>='].includes(op)||!raw)fail(syntax);
+  if(f==='ville'?!raw.startsWith("'"):!/^\d+$/.test(raw))fail(t("Utilisez 'Toulouse' pour du texte, 50 pour un nombre.","Use 'Toulouse' for text and 50 for a number."));
+  const v=f==='ville'?raw.slice(1,-1):Number(raw);
+  data=data.filter(r=>({'=':r[f]===v,'<>':r[f]!==v,'<':r[f]<v,'>':r[f]>v,'<=':r[f]<=v,'>=':r[f]>=v})[op]);
+ }
+ const sum='SUM(euros)';
+ let group;
+ if(eat('group')){need('by');group=col()}
+ if(group||cols.includes(sum)){
+  if(cols.some(c=>c!==group&&c!==sum))fail(t('Chaque colonne hors somme doit figurer dans GROUP BY.','Include each non-aggregate column in GROUP BY.'));
+  const groups=new Map();
+  if(!group)groups.set(null,{[sum]:null});
+  for(const row of data){
+   const key=group?row[group]:null;
+   if(!groups.has(key))groups.set(key,{[group]:key,[sum]:0});
+   groups.get(key)[sum]+=row.euros;
+  }
+  data=Array.from(groups.values());
+ }
+ if(eat('order')){
+  need('by');const f=expr();if(!cols.includes(f))fail(t('Sélectionnez aussi la colonne de tri.','Select the sort column too.'));
+  const sign=eat('desc')?-1:1;if(sign===1)eat('asc');
+  data.sort((a,b)=>a[f]===b[f]?0:a[f]>b[f]?sign:-sign);
+ }
+ if(eat('limit')){const n=tokens[at++];if(!/^\d+$/.test(n))fail(syntax);data=data.slice(0,Number(n))}
+ eat(';');if(at!==tokens.length)fail(syntax);
+ return [cols,data.map(r=>cols.map(c=>r[c]))]
+}
+function table(target,cols,data){
+ const el=document.createElement('table');
+ [cols,...data].forEach((row,i)=>{
+  const tr=el.insertRow();
+  row.forEach(value=>{const cell=document.createElement(i?'td':'th');cell.textContent=value??'NULL';tr.append(cell)})
+ });$(target).replaceChildren(el);
+}
+function current(){return lessons[Number($('level').value)]}
+function run(){
+ $('output').replaceChildren();
+ try{
+  const [cols,data]=solve($('query').value);table('output',cols,data);
+  const win=JSON.stringify(data)===JSON.stringify(current()[5]);
+  $('msg').textContent=data.length+t(' ligne(s) · ',' row(s) · ')+(win?t('Résultat attendu ✓','Expected result ✓'):t('Comparez avec la consigne.','Check the exercise prompt.'));
+ }catch(e){$('msg').textContent=e.message}
+}
+function select(reset){
+ $('task').textContent=current()[en?3:2];
+ if(reset)$('query').value=current()[4];
+ run();
+}
+function render(reset=false){
+ document.documentElement.lang=en?'en':'fr';
+ const i=$('level').value||0;
+ $('lang').textContent=en?'FR':'EN';
+ $('level').replaceChildren(...lessons.map((row,j)=>new Option('0'+(j+1)+'   /   '+row[en?1:0],j)));
+ $('level').value=i;
+ $('heading').textContent=t('Interrogez les ventes.','Query the sales.');
+ $('intro').textContent=t('Modifiez les exemples et observez le résultat sur huit commandes fictives. Cet atelier interprète un sous-ensemble SQL en local.','Edit the examples to explore eight fictional orders. This workshop interprets a subset of SQL locally.');
+ $('reset').textContent=t('Exemple initial','Reset example');
+ $('go').textContent=t('Exécuter  ↵','Run query  ↵');
+ $('help').textContent=t('Syntaxe disponible','Supported syntax');
+ $('rules').textContent=t("Une requête SELECT sur commandes. Filtre WHERE unique avec =, <>, <, >, <= ou >= et un entier positif ou du texte entre apostrophes. GROUP BY sur une colonne, SUM(euros), ORDER BY sur un champ sélectionné et LIMIT. Ctrl + Entrée pour lancer.","One SELECT on commandes. Fields are id, ville (city) and euros (amount). One WHERE filter with =, <>, <, >, <= or >= and a positive integer or single-quoted text. One GROUP BY column, SUM(euros), ORDER BY a selected field and LIMIT. Ctrl + Enter to run.");
+ $('results').textContent=t('Résultat','Result');
+ $('data').textContent=t('Source · commandes','Source · commandes');
+ table('source',fields,rows.map(r=>fields.map(k=>r[k])));
+ select(reset)
+}
+$('lang').onclick=()=>{en=!en;render()};
+$('level').onchange=$('reset').onclick=()=>select(true);
+$('go').onclick=run;
+$('query').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}};
+window.addEventListener('message',e=>{if(e.source===parent&&['fr','en'].includes(e.data?.lang)){en=e.data.lang==='en';render()}});
+render(true);
+</script></html>
