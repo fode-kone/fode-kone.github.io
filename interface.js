@@ -4,7 +4,7 @@ const t=(f,e)=>en?e:f;
 const cv='./CV_Fode_Kone.pdf';
 const resume=()=>'<a class="btn" href="'+cv+'" download="CV_Fode_Kone.pdf">'+t('Mon CV','Résumé (FR)')+' ↓</a>';
 function show(title,big=false){
- dialog.classList.toggle('full',big);$('#heading').textContent=title;
+ document.querySelector('.projection video')?.pause();dialog.classList.toggle('full',big);$('#heading').textContent=title;
  $('#options').replaceChildren();panel.replaceChildren();
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;$('#exit').focus({preventScroll:true});
@@ -16,6 +16,7 @@ function recruiter(){
  show(t('Mode recruteur','Recruiter view'));
  panel.innerHTML='<section class="quick"><span class="over">Toulouse · Data / IA / SQL</span><h2>Fodé Koné</h2><p>'+t('En troisième année de BUT Informatique, je cherche un stage de 12 semaines à partir d’avril 2027, puis une alternance en master MIAGE dès septembre 2027.','Third-year computer science student looking for a 12-week internship in April 2027 and a MIAGE apprenticeship in September 2027.')+'</p><p>'+t('Chez IT World, j’ai relié une boutique PHP et MySQL à Icecat pour importer le catalogue et à Groq pour générer des descriptions. J’ai déployé le site sous Linux.','At IT World, I connected a PHP and MySQL shop to Icecat for catalog imports and Groq for product descriptions, then deployed it on Linux.')+'</p><div class="actions">'+resume()+'<a href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a></div><button class="matchLink" id="rank">'+t('Quels projets correspondent à mon offre ?','Which projects match my role?')+' →</button>'+linksFor([0,1,2,3,4,5])+'</section>';
  $('#rank').onclick=matchOffer;
+ const ask=document.createElement('button');ask.className='matchLink ask';ask.textContent=t('Une question sur mon profil ?','Questions about me?')+' →';$('#rank').before(ask);
 }
 const norms=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const terms=[
@@ -70,28 +71,6 @@ if($('#clock')){
  const fmt=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
  const tick=()=>$('#clock').textContent=fmt.format(new Date());tick();setInterval(tick,15000)
 }
-let cx=5,cy=3;
-function moveShip(dir){
- const [dx,dy]={Left:[-1,0],Right:[1,0],Up:[0,-1],Down:[0,1]}[dir];
- const newX=Math.max(0,Math.min(10,cx+dx)),newY=Math.max(0,Math.min(6,cy+dy));
- const stop=cx===newX&&cy===newY;
- cx=newX;cy=newY;
- $('.field svg').style.left=((cx+.5)/11*100)+'%';
- $('.field svg').style.top=((cy+.5)/7*100)+'%';
- $('#xy').textContent='x = '+cx+' · y = '+cy;
- $('#step').textContent=stop?t('Bord atteint','Edge reached'):'Arrow'+dir+' → '+(dx?'x':'y')+((dx||dy)>0?' += 1;':' -= 1;');
-}
-document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>moveShip(b.dataset.dir));
-document.addEventListener('keydown',e=>{
- if(!$('.scene1:not([hidden])')||dialog.open||e.altKey||e.metaKey||e.ctrlKey||!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return;
- const r=$('.field').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
- e.preventDefault();moveShip(e.key.slice(5));
-});
-function switchScene(i){
- document.querySelectorAll('.scene').forEach((el,k)=>el.hidden=i!==k);
- document.querySelectorAll('[data-scene]').forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
-}
-document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>switchScene(+b.dataset.scene));
 const menu=$('#menu');
 function toggleMenu(open){
  menu.setAttribute('aria-expanded',String(open));$('#nav').classList.toggle('open',open)
@@ -124,11 +103,11 @@ function updatePage(){
  const i=+$('.casestudy').dataset.case,j=cards[i][1],f=facts[i];
  $('#repo').innerHTML=external(source(i),'GitHub');
  $('#metric').innerHTML='<b>'+t(f[0],englishMetric[i])+'</b><p class="copy">'+t(f[1],f[2])+'</p><small>'+f[3]+'</small>';
- $('#watch').innerHTML=j===6?'':'<button class="under" data-video="'+j+'">▷ '+t('Voir la vidéo','Play video (FR)')+'</button>';
+ $('#watch').innerHTML=j===6?'':'<button class="under" data-video="'+j+'">▷ '+t('Vidéo en grand','Large video (FR)')+'</button>';
  }
 }
 if(document.body.dataset.page==='index'){
- if(location.hash==='#declic')switchScene(1);
+
  const legacy={'#projects':'projets.html','#lab':'laboratoire.html','#about':'histoire.html','#contact':'contact.html'};
  if(Object.hasOwn(legacy,location.hash))location.replace(legacy[location.hash])
 }

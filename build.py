@@ -4,7 +4,7 @@ from views import src, section, tr, title, copy, link, home, story, contact, her
 
 def read(file):
     return (src/file).read_text(encoding="utf-8")
-version=sha256(''.join(map(read,['style.css','gallery.js','interface.js','sculpture.js'])).encode()).hexdigest()[:10]
+version=sha256(''.join(map(read,['style.css','theme.css','play.js','gallery.js','interface.js','sculpture.js'])).encode()).hexdigest()[:10]
 shell=read('template.html')
 clip,lab,grid=read('components.html').split('<!-- cut -->')
 nav=[('index','Accueil','Home'),('histoire','Mon histoire','My story'),('projets','Projets','Work'),('laboratoire','Labo','Lab')]
@@ -62,7 +62,8 @@ cases=[
 'I compare weekdays with their four previous occurrences. For restocking I project demand over the chosen coverage and subtract local stock. Change stores and coverage days. Delivery times are not modeled.')]
 for i,(name,fr,en,a,b,c,d) in enumerate(cases):
     nextcase=cases[(i+1)%6][0]
+    preview=(f'<button data-app="1" class="sample"><small>TicketLens · {tr("Exemple","Sample")}</small>'+tr('« Mon compte est bloqué depuis hier. »','“My account has been locked since yesterday.”','strong')+tr('Tester le classement ↗','Try classification ↗')+'</button>') if i==1 else f'<video aria-label="{name} · FR" controls playsinline preload="none" poster="media/{name}.jpg" src="media/{name}.mp4"></video>'
     page(name.lower(),name,fr,'<div class="wrap casestudy" data-case="'+str(i)+'">'+link('projets.html','Tous les projets','All work','under','↖')+
     '<div class="caselead"><div>'+section('Projet personnel / '+name,'Personal project / '+name)+title(fr,en)+copy(a,b)+
     '<div class="actions"><button class="primary" data-app="'+str(i)+'">'+tr('Essayer '+name,'Try '+name)+' ↗</button><span id="repo"></span></div></div><div class="c'+str(i)+'"><button class="art" data-art="'+str(i)+'" data-app="'+str(i)+'" aria-label="'+name+'"></button></div></div>'+
-    '<div class="reason"><div>'+section('Mon choix','My approach')+copy(c,d)+'</div><div id="metric"></div></div><div class="spread"><span id="watch"></span>'+link(nextcase.lower()+'.html',nextcase,nextcase,'under','→')+'</div></div>','projets')
+    '<div class="projection">'+preview+'</div><div class="reason"><div>'+section('Mon choix','My approach')+copy(c,d)+'</div><div id="metric"></div></div><div class="spread"><span id="watch"></span>'+link(nextcase.lower()+'.html',nextcase,nextcase,'under','→')+'</div></div>','projets')

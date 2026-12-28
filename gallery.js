@@ -1,25 +1,7 @@
-// Vector covers for the interactive demos. Unique gradient IDs allow inline rendering.
+// Two columns, three rows, cropped inside the edge of each photograph.
 function artwork(i){
- if(!i)return '<img alt="" class="turbine" src="turbine.webp">';
- const times=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join('');
- let s='',stops=['#dcd3ff','#9875ff','#5025ce'];
- if(i===1){
- s='<g transform="translate(300 157)">'+times(52,k=>'<ellipse rx="'+(132-28*Math.sin(k*.13))+'" ry="'+(43+Math.cos(k*.18)*21)+'" transform="rotate('+(3.46*k)+')" fill="none" stroke="url(#g1)" stroke-width="1.7"/>')+'</g>';
- }else if(i===2){
- stops=['#caffee','#14edba','#026861'];
- s=times(35,k=>'<path d="M-10 '+(10+k*9)+'C200 '+(k*10)+' 130 155 300 155S440 '+(360-k*11)+' 620 '+(240-k*5)+'" stroke="#38ffd7" opacity=".54" fill="none"/>')+
- times(3,k=>'<g transform="translate(300 '+(207-k*50)+')"><path d="M-105 0v15L0 71l105-56V0" fill="#087267" stroke="#52ecd7"/><path d="M0 -56L105 0 0 56 -105 0Z" fill="url(#g2)" stroke="#d4fff2" stroke-width="2"/><path d="M0 -25L47 0 0 25 -47 0Z" fill="#045e56" stroke="white"/></g>');
- }else if(i===3){
- stops=['#ceefff','#128ef9','#173076'];
- const pts=[[308,154],[200,67],[449,77],[163,205],[396,246],[517,189],[283,294],[96,110],[340,29]];
- s=times(pts.length,k=>pts.slice(k+1).map(([x,y])=>Math.hypot(x-pts[k][0],y-pts[k][1])<172?'<path d="M'+pts[k]+'L'+x+' '+y+'" stroke="#679fff" stroke-dasharray="6 4" stroke-width="2"/>':'').join(''))+pts.map(([x,y],j)=>'<g transform="translate('+x+' '+y+')"><circle r="'+(j?25:57)+'" fill="#2b89ff33" stroke="#5ddfff77"/><circle r="'+(j?11:35)+'" fill="url(#g3)" stroke="#bce9ff" stroke-width="2"/></g>').join('');
- }else if(i===4){
- stops=['#ffffff','#c2ceff','#7367f9'];
- s=times(3,k=>'<g transform="translate('+(175+k*120)+' '+(k===1?138:176)+') rotate('+(k-1)*18+')"><rect x="-92" y="-109" width="184" height="218" rx="18" fill="url(#g4)" stroke="#fcfdff" stroke-width="2"/><circle cy="-45" r="34" fill="#6652df"/><path d="M-34 11 Q0 -24 34 11 M-48 42H48M-32 68H32" stroke="#6652df" stroke-width="12" stroke-linecap="round" fill="none"/></g>')+'<circle cx="345" cy="197" r="38" fill="#181637" stroke="#dbffac" stroke-width="4"/><path d="M327 196l13 13 24 -28" fill="none" stroke="#dbffac" stroke-width="8"/>';
- }else{
- stops=['#fff2bb','#ff9044','#ce431d'];
- s=times(7,k=>{const h=[64,119,84,157,129,199,230][k];return '<g transform="translate('+(110+k*57)+' '+(262-h)+')"><path d="M0 0h44v'+h+'H0Z" fill="url(#g5)"/><path d="M44 0l11 -7v'+h+'l-11 7" fill="#923113"/><path d="M0 0l11 -7h44l-11 7" fill="#fff5c3"/></g>'})}
- return '<svg viewBox="0 0 600 320" aria-hidden="true"><defs><linearGradient id="g'+i+'" x2=".6" y2="1">'+stops.map((c,k)=>'<stop offset="'+k/2+'" stop-color="'+c+'"/>').join('')+'</linearGradient></defs>'+s+'</svg>'
+ const x=i%2?99.65:.35,y=[.9,48,98.8][Math.floor(i/2)];
+ return '<span class="object" style="--x:'+x+'%;--y:'+y+'%"></span>';
 }
 const cards=[
  ['AeroPredict',0,'ml','IA prédictive','Predictive ML','Repérez les moteurs à surveiller. Déplacez le seuil d’alerte et comparez les erreurs de trois modèles.','Adjust the alert threshold and compare errors across three models for simulated engines.'],

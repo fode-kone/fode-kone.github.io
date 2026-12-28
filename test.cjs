@@ -19,10 +19,13 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const shot=async n=>{if(process.env.SHOTS&&[1440,390].includes(width))await p.screenshot({path:process.env.SHOTS+'/'+n+width+'.png'})};
  const download=async s=>{const wait=p.waitForEvent('download');await click(s);return fs.readFileSync(await(await wait).path())};
  await p.goto(url);await fit();await shot('start');
- for(let i=1;i<=2;i++){await click('[data-scene="'+i+'"]');await fit();if(i===1){await click('[data-dir=Right]');assert.match(await p.locator('#xy').innerText(),/x = 6/);await p.keyboard.press('ArrowLeft');assert.match(await p.locator('#xy').innerText(),/x = 5/)}await shot('slide'+i)}
- await click('[data-scene="0"]');
+ await click('#freeze');await p.locator('#arcade').focus();await p.keyboard.press('ArrowRight');assert.equal(await p.locator('#arcade').getAttribute('data-x'),'192');
+ for(const [x,y] of [[74,147],[182,58],[292,138]]){
+ const rect=await p.locator('#arcade').boundingBox();await p.mouse.click(rect.x+x*rect.width/360,rect.y+y*rect.height/264)}
+ await p.locator('#restart').waitFor();assert.equal(await p.locator('#win').getAttribute('href'),'aeropredict.html');await click('#restart');assert.equal(await p.locator('#score').innerText(),'0/3');
+ await click('.dock .ask');await p.fill('#question','alternance');await p.keyboard.press('Enter');assert.match(await p.locator('#answer').innerText(),/MIAGE/);await click('#exit');
  if(width===1440||width===390)assert.deepEqual(await download('.cv'),fs.readFileSync(path.join(__dirname,'CV_Fode_Kone.pdf')));
- await click('.scene0 .primary');await p.waitForURL('**/histoire.html');await fit();await shot('story');
+ await click('.author');await p.waitForURL('**/histoire.html');await fit();await shot('story');
  await click('header .primary');await p.waitForURL('**/contact.html');await fit();await shot('contact');assert.equal(await p.locator('a[href^="mailto:"]').count(),4);
  if(width<=960)await click('#menu');await click('nav a[href="projets.html"]');await p.waitForURL('**/projets.html');await fit();await shot('apps');
  assert.equal(await p.locator('.card:visible').count(),6);
@@ -43,7 +46,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await fr.locator('#reset').click();assert.equal(await fr.locator('#winner').innerText(),'Revue manuelle')
  }
  await click('#exit');await fit();
- if(i!==1){await click('[data-video]');await p.waitForFunction(()=>document.querySelector('video').readyState>=2);await click('#exit')}
+ if(i!==1){await p.locator('.projection video').evaluate(v=>v.play());await p.waitForFunction(()=>document.querySelector('.projection video').currentTime>0);await click('[data-video]');await p.waitForFunction(()=>document.querySelector('#panel video').readyState>=2);await click('#exit')}
  }}
  await p.keyboard.press('Control+k');await p.fill('#cmd','ticket');await p.keyboard.press('Enter');await fr.locator('#msg').waitFor();await click('#exit');
  await p.goto(url+'laboratoire.html');await fit();await shot('lab');

@@ -19,10 +19,11 @@ AeroPredict présente uniquement les résultats agrégés précalculés. Les tra
 
 ## Parcours de visite
 
-Depuis [l’accueil](https://fode-kone.github.io/), passer de Toulouse au drive puis à la salle. Ouvrir [Mon histoire](https://fode-kone.github.io/histoire.html) pour découvrir mon parcours ou [Me contacter](https://fode-kone.github.io/contact.html) pour préparer un e-mail. Chaque projet a sa propre étude de cas avec un exemple à tester et les limites à connaître.
+Depuis [l’accueil](https://fode-kone.github.io/), piloter le vaisseau au clavier ou au toucher et collecter les trois étoiles. Le jeu en Canvas se met en pause hors écran et respecte la préférence de réduction des animations. Ouvrir [Mon histoire](https://fode-kone.github.io/histoire.html) pour découvrir mon parcours ou [Me contacter](https://fode-kone.github.io/contact.html) pour préparer un e-mail. Chaque projet a sa propre étude de cas avec un exemple à tester et les limites à connaître.
 
 ## Expériences interactives
 
+- La recherche sur mon profil associe localement des mots-clés à des réponses rédigées en français et en anglais, avec des liens vers les réalisations.
 - Dans le carnet de musculation, modifier les trois séries pour comparer deux volumes fictifs. Aucun historique personnel n’est utilisé.
 
 - Dans le Studio 3D, faire pivoter le nuage de 16 320 points, changer de surface, personnaliser la teinte ou enregistrer une image. Le rendu Canvas suit la préférence de réduction des animations.

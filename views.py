@@ -31,35 +31,26 @@ def portrait():
 <rect width="450" height="380" fill="url(#screen)" clip-path="url(#person)" opacity=".32"/></g></g>
 <g class="star" transform="translate(443 93)" stroke="#191915" stroke-width="8">'''+''.join(f'<path d="M-39 0H39" transform="rotate({a})"/>' for a in range(0,180,30))+'''</g></svg>'''
 
-def receipt():
-    lines=[('DF-001','12,50'),('DF-002','08,90'),('DF-002','08,90'),('DF-003','24,00')]
-    return '''<div class="paper"><div class="receipt"><b>FK / DATAFLOW</b><div>TOULOUSE &nbsp; — &nbsp; CSV</div><hr>'''+''.join(f'<div class="line"><span>{a}</span><span>{b}</span></div>' for a,b in lines)+'''<hr><div class="line"><b>TOTAL</b><b>45,40 €</b></div><div class="barcode"></div>0 0 4   0 0 1   0 0 3</div></div>'''
-
-def pixels():
-    return """<div class="gamepad" id="declic">
-    <div class="readout"><span>INPUT / OUTPUT</span><output id="xy" aria-live="polite">x = 5 · y = 3</output></div>
-    <div class="field" tabindex="0" role="group" aria-label="Déplacez le vaisseau avec les flèches / Use the arrow keys">
-    <svg viewBox="0 0 15 13" aria-hidden="true" shape-rendering="crispEdges">
-    <path fill="#f9f4e3" d="M7 0h1v2h1v2h1v3h2v-2h1v3h2v4h-3v-1h-2v-1H5v1H3v1H0V8h2V5h1v2h2V4h1V2h1z"/>
-    <path fill="#fc5a32" d="M7 4h1v2h1v2H6V6h1zM4 11h2v2H4zM9 11h2v2H9z"/>
-    </svg></div>
-    <div class="keys"><button data-dir="Left" aria-label="Gauche / Left">←</button><button data-dir="Up" aria-label="Haut / Up">↑</button><button data-dir="Down" aria-label="Bas / Down">↓</button><button data-dir="Right" aria-label="Droite / Right">→</button></div>
-    <code id="step">x = 5; y = 3;</code></div>"""
-
 def home():
-    states=[
-    ('Data, IA & développement','Data, AI & software','Petit, je me demandais comment une touche du clavier pouvait faire bouger un personnage à l’écran. Je voulais le programmer moi-même. Aujourd’hui, je suis en troisième année de BUT Informatique à Toulouse.','As a kid, I wondered how pressing a key could make a character move on screen. I wanted to program it myself. Today, I’m a third-year computer science student in Toulouse.',portrait(),'Portrait','Portrait','histoire.html','Mon histoire','My story'),
-    ('Du clavier à l’écran','From keyboard to screen','Dans un jeu, qu’est-ce qui se passe entre le moment où j’appuie sur une flèche et celui où l’image bouge ? Essayez avec les flèches. Chaque pression modifie une coordonnée du vaisseau, puis le navigateur le redessine.','In a game, what happens between pressing an arrow key and seeing the image move? Try the arrows. Each press changes one coordinate of the ship, then the browser draws it again.',pixels(),'Le déclic','The spark','laboratoire.html#studio3d','Explorer le labo','Visit the lab'),
-    ('Des données utiles','Working with data','Chez IT World, j’ai automatisé la création de fiches produits. Depuis, je m’intéresse à ce qui se passe quand les données arrivent en mauvais état. Dans DataFlow, j’ai créé un contrôle pour repérer les commandes en double.','At IT World I automated product page creation. Since then I’ve been curious about what happens when messy data comes in. In DataFlow, I built a check to catch duplicate orders.',receipt(),'Aujourd’hui','Today','dataflow.html','Voir DataFlow','See DataFlow')]
-    return '<div class="wrap"><section class="cover">'+''.join(f'''<article class="scene scene{i}" {'hidden' if i else ''}><div class="covertext">{status()}
-<h1>Fodé <i>Koné</i><em>.</em></h1>
-{tr(role,role_en,'h2','role')}
-{copy(fr,en)}
-<div class="actions">{link(url,label,label_en)}{link('projets.html','Mes 6 projets','My 6 projects','under','→')}{resume()}</div>
-</div><div class="visualpaper">{art}</div></article>''' for i,(role,role_en,fr,en,art,cap,cap_en,url,label,label_en) in enumerate(states))+'''
-<div class="selector"><span class="coordinates">TOULOUSE, FR &nbsp; / &nbsp; <time id="clock"></time></span><div class="tabs">'''+''.join(f'<button data-scene="{i}" aria-pressed="{str(i==0).lower()}"><small>0{i+1}</small>{tr(a[5],a[6])}</button>' for i,a in enumerate(states))+'''</div></div></section>
-<section class="selection"><div class="spread">'''+tr('Projets choisis','Selected work','h2','sub')+link('projets.html','Tous les projets (6)','All projects (6)','under','→')+'''</div>
-<div class="picks">'''+''.join(f'<a href="{slug}.html" class="pick c{i}"><span class="art" data-art="{i}"></span><h3>{name}<span>↗</span></h3>{tr(f,e)}</a>' for i,name,slug,f,e in [(2,'DataFlow','dataflow','Contrôler les commandes avant l’import','Validate orders before import'),(0,'AeroPredict','aeropredict','Anticiper la fin de vie d’un moteur simulé','Estimate the useful life of a simulated engine'),(1,'TicketLens','ticketlens','Orienter les demandes de support','Route support requests')])+'''</div></section>'''+'<aside class="stage">'+section('Stage · Colomiers, 2026','Internship · Colomiers, 2026')+tr('Dix semaines pour mettre une boutique en ligne.','Ten weeks to launch an online shop.','h2','sub')+copy('Chez IT World, j’ai relié un catalogue PHP et MySQL à deux API. Icecat fournit les caractéristiques des produits et Groq génère leurs descriptions. J’ai ensuite déployé le site sur Linux avec Apache.','At IT World, I connected a PHP and MySQL catalog to two APIs. Icecat supplies the specifications and Groq generates descriptions. I then deployed the store on Linux with Apache.')+link('histoire.html#itworld','Lire mon parcours','Read my story','under','→')+'</aside></div>'
+    return f'''<div class="wrap"><section class="ignition">
+<div class="introFK">{status()}
+<h1>Fodé Koné<em>.</em></h1>
+{tr('Développeur data & IA','Data & AI developer','h2','role')}
+{copy('Petit, je me demandais comment une touche pouvait faire bouger un personnage à l’écran. Je voulais le programmer moi-même.','As a kid, I wondered how a single key could make a character move on screen. I wanted to code it myself.')}
+<div class="actions">{link('projets.html','Explorer mes projets','Explore my work','primary','↗')}{resume()}</div>
+<a class="author" href="histoire.html"><img src="portrait.jpg" width="50" height="50" alt=""><span>{tr('Mon histoire ↗','My story ↗','strong')}{tr('BUT Informatique · Toulouse','Computer science · Toulouse','small')}</span></a>
+</div>
+<figure id="declic">
+<div class="machine"><img alt="" src="console.webp" fetchpriority="high" width="1254" height="1254">
+<div class="crt"><canvas width="360" height="264" id="arcade" tabindex="0" role="group" aria-label="Piloter le vaisseau avec les flèches ou au toucher / Fly with arrow keys or touch" aria-describedby="hint"></canvas></div>
+</div>
+<figcaption><button id="freeze" aria-label="Pause / Play" aria-pressed="false">Ⅱ</button>
+<span id="hint">{tr('Attrapez les 3 étoiles','Collect all 3 stars')}<small>{tr('Flèches du clavier ou toucher','Arrow keys or touch')}</small></span><output id="score">0/3</output>
+<a id="win" hidden href="aeropredict.html">{tr("Vol réussi ! Explorer AeroPredict ↗","You made it! Explore AeroPredict ↗")}</a><button id="restart" hidden>{tr('Rejouer','Replay')} ↻</button></figcaption>
+</figure></section>
+<div class="dock"><span class="coordinates">TOULOUSE, FR &nbsp; / &nbsp; <time id="clock"></time></span><a href="#selection">↓ &nbsp; {tr('Sélection','Highlights')}</a><button class="ask">{tr('Une question sur mon profil ?','Questions about me?')} ↗</button></div>
+<section class="selection" id="selection"><div class="spread">'''+tr('Projets choisis','Selected work','h2','sub')+link('projets.html','Tous les projets (6)','All projects (6)','under','→')+'''</div>
+<div class="picks">'''+''.join(f'<article class="pick c{i}"><a href="{slug}.html"><span class="art" data-art="{i}"></span><h3>{name}<span>↗</span></h3>{tr(f,e)}</a><button class="under" data-app="{i}">{tr("Essayer","Try it")} ↗</button></article>' for i,name,slug,f,e in [(2,'DataFlow','dataflow','Contrôler les commandes avant l’import','Validate orders before import'),(0,'AeroPredict','aeropredict','Anticiper la fin de vie d’un moteur simulé','Estimate the useful life of a simulated engine'),(1,'TicketLens','ticketlens','Orienter les demandes de support','Route support requests')])+'''</div></section>'''+'<aside class="stage">'+section('Stage · Colomiers, 2026','Internship · Colomiers, 2026')+tr('Dix semaines pour mettre une boutique en ligne.','Ten weeks to launch an online shop.','h2','sub')+copy('Chez IT World, j’ai relié un catalogue PHP et MySQL à deux API. Icecat fournit les caractéristiques des produits et Groq génère leurs descriptions. J’ai ensuite déployé le site sur Linux avec Apache.','At IT World, I connected a PHP and MySQL catalog to two APIs. Icecat supplies the specifications and Groq generates descriptions. I then deployed the store on Linux with Apache.')+link('histoire.html#itworld','Lire mon parcours','Read my story','under','→')+'</aside></div>'
 
 def story():
     blocks=[
@@ -81,7 +72,7 @@ def story():
     ('06 / Après les cours','06 / After class','Mon sport, la musculation.','My sport is strength training.',
     'En dehors des cours et du travail, j’aime le sport. Je fais de la musculation, souvent le soir.',
     'Outside of classes and work I enjoy sports. I lift weights, usually in the evening.')]
-    return '<div class="wrap narrative"><div class="side">'+section('Fodé Koné / Mon histoire','Fodé Koné / My story')+title('Du clavier à l’écran.','From keyboard to screen.')+portrait()+'</div><div>'+''.join(
+    return '<div class="wrap narrative"><div class="side">'+section('Fodé Koné / Mon histoire','Fodé Koné / My story')+title('Du clavier à l’écran.','From keyboard to screen.')+portrait()+'<nav class="chapters" aria-label="Parcours / Timeline">'+''.join('<a href="#'+anchor+'">'+tr(fr,en)+'</a>' for anchor,fr,en in [('enfance','Déclic','Start'),('iut','IUT','Studies'),('entrepot','Entrepôt','Warehouse'),('itworld','IT World','IT World'),('drive','Drive','Job'),('sport','Sport','Sport')])+'</nav>'+'</div><div>'+''.join(
     '<article class="chapter" id="'+anchor+'">'+section(a,b)+tr(c,d,'h2','sub')+copy(e,f)+extra+'</article>' for (a,b,c,d,e,f),anchor,extra in zip(blocks,['enfance','iut','entrepot','itworld','drive','sport'],[link('index.html#declic','Essayer au clavier','Try it with your keyboard','under'),'','',resume(),'',link('laboratoire.html#series','Ouvrir mon carnet interactif','Open my interactive log','under')]))+'</div></div>'
 
 def contact():
