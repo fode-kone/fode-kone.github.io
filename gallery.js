@@ -41,10 +41,12 @@ const englishMetric=['22.22 cycles','48 tickets','102 / 120','279 observations',
 const source=i=>'https://github.com/fode-kone/'+(i===1?'fode-kone.github.io/blob/main/ticket.html':cards[i][0]);
 const external=(url,title)=>'<a target="_blank" rel="noopener" href="'+url+'">'+title+' ↗</a>';
 const goIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+const media=['AeroPredict','DataFlow','NetGuard','TalentMatch','Commerce360'].map(n=>'media/'+n);
+const data=[...media.map(x=>x+'.html'),'atelier.html','ticket.html'],photos=media.map(x=>x+'.jpg'),movies=media.map(x=>x+'.mp4');
 let filter='all';
 function fillGallery(){
- const g=$('#grid');
- g.innerHTML=cards.map(([name,j,type,f,e,d,de],i)=>'<article class="card c'+i+'" data-type="'+type+'"><button class="launch" data-app="'+i+'" aria-label="'+t('Ouvrir ','Open ')+name+'"><span class="art">'+artwork(i)+'<span class="tag">'+t(f,e)+'</span></span><span class="title">'+name+'<span class="launchIcon">'+goIcon+'</span></span></button><p>'+t(d,de)+'</p><div class="tools"><button data-app="'+i+'">'+t('Essayer','Launch')+' ↗</button><button data-info="'+i+'">'+t('Détails','Details')+'</button>'+(j!==6?'<button data-video="'+j+'">▷ '+t('Vidéo','Video')+'</button>':'')+external(source(i),'Code')+'</div></article>').join('');
+ const g=$('#grid');if(!g)return;
+ g.innerHTML=cards.map(([name,j,type,f,e,d,de],i)=>'<article class="card c'+i+'" data-type="'+type+'"><a class="launch" href="'+name.toLowerCase()+'.html"><span class="art">'+artwork(i)+'<span class="tag">'+t(f,e)+'</span></span><span class="title">'+name+'<span class="launchIcon">'+goIcon+'</span></span></a><p>'+t(d,de)+'</p><div class="tools"><button data-app="'+i+'">'+t('Essayer','Launch')+' ↗</button><a href="'+name.toLowerCase()+'.html">'+t('Étude de cas','Case study')+'</a>'+(j!==6?'<button data-video="'+j+'">▷ '+t('Vidéo','Video')+'</button>':'')+external(source(i),'Code')+'</div></article>').join('');
  applyFilter(filter);
 }
 function applyFilter(type){
@@ -64,8 +66,8 @@ function openApp(i){
  const f=document.createElement('iframe');f.title=name;
  f.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox');
  f.onload=()=>{if(j===5)f.contentWindow.postMessage({lang:en?'en':'fr'},'*')};
- f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(data[j]),c=>c.charCodeAt(0)));panel.append(f);
- const a=document.createElement('a');a.textContent=t('Télécharger ↓','Download ↓');a.download=name+'.html';a.href='data:text/html;base64,'+data[j];$('#options').append(a);
+ f.src=data[j];panel.append(f);
+ const a=document.createElement('a');a.textContent=t('Télécharger ↓','Download ↓');a.download=name+'.html';a.href=data[j];$('#options').append(a);
 }
 function film(j){
  show(cards.find(x=>x[1]===j)[0]+' · '+t('Vidéo','Video')+' (FR)',true);

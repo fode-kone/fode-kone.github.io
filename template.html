@@ -1,50 +1,22 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07090e"><title>Fodé Koné — Data, IA & développement · Toulouse</title>
-<meta name="description" content="Six applications interactives, de la maintenance prédictive au tri de tickets. Étudiant en BUT Informatique à Toulouse, je cherche un stage de 12 semaines en avril 2027.">
-<style>@@CSS@@</style></head>
-<body id="top">
+<title>@@TITLE@@ · Fodé Koné</title>
+<meta name="description" content="@@DESC@@">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%231c1b19'/%3E%3Cpath d='M13 11h34v10H25v8h17v10H25v15H13Z' fill='white'/%3E%3Ccircle cx='48' cy='49' r='6' fill='%23ff542d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=@@VERSION@@">
+</head>
+<body id="top" data-page="@@PAGE@@">
 <header class="wrap">
-<a href="#top" class="brand"><img src="@@PORTRAIT@@" alt=""><b>FK<span>.</span></b></a>
-<nav><a href="#projects" data-en="Apps">Applications</a><a href="#lab" data-en="Lab">Laboratoire</a><a href="#about" data-en="Experience">Parcours</a><a href="#contact">Contact</a></nav>
-<div class="right"><button id="launcher" aria-label="Accès rapide"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button>
-<button id="lang">EN</button><button id="recruit" class="ghost"><span data-en="Recruiter view">Mode recruteur</span> ↗</button></div></header>
-<main><div class="wrap"><section class="hero">
-<div class="intro"><span class="available" data-en="12-week internship · April 2027">Stage de 12 semaines · Avril 2027</span>
-<h1>Fodé Koné<span>.</span></h1>
-<h2 data-en="Data & AI developer">Développeur Data & IA</h2>
-<p data-en="I study computer science in Toulouse. I build tools that spot engine wear, clean up orders and route support requests.">Étudiant en BUT Informatique à Toulouse. Je développe des outils pour anticiper les pannes et automatiser le traitement des données.</p>
-<div class="actions"><a class="btn" href="#projects"><span data-en="Explore 6 apps">Explorer mes 6 apps</span><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
-<a class="ghost cv" download="CV_Fode_Kone.pdf"><span data-en="Résumé (FR)">Mon CV</span><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg></a></div>
-</div>
-<div class="visual">
-<button id="expand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><span data-en="3D studio">Studio 3D</span></button>
-<canvas id="sculpt" tabindex="0" role="img" aria-label="Sculpture 3D interactive · Drag or use arrow keys"></canvas>
-<div class="sculptTools"><div class="shape" role="group" aria-label="Forme 3D"><button data-shape="0" aria-pressed="true" data-en="Knot">Nœud</button><button data-shape="1" data-en="Sphere">Sphère</button><button data-shape="2" data-en="Helix">Hélice</button></div><button id="motion"></button></div>
-<span class="drag" data-en="↔ Drag to rotate">↔ Glisser pour pivoter</span></div>
-</section>
-<section id="projects"><div class="sectionHead"><h2 data-en="Applications">Applications</h2><sup id="total">06</sup>
-<div class="filters"><button data-filter="all" data-en="All">Tout</button><button data-filter="ml" data-en="AI">IA</button><button data-filter="data">Data</button><button data-filter="dev" data-en="Web & networks">Web & réseaux</button></div></div>
-<div id="grid"></div></section>
-<section id="lab" class="sec">
-<span class="kicker" data-en="02 / Interactive lab">02 / Laboratoire interactif</span>
-<div class="labs"><article><div class="symbol">&gt;_</div><h2 data-en="SQL playground">Atelier SQL</h2><p data-en="Change a query, filter orders and check the results across three exercises.">Modifiez une requête, filtrez les commandes et vérifiez le résultat sur trois exercices.</p><button class="ghost" data-app="6"><span data-en="Run a query">Exécuter une requête</span> ↗</button></article>
-<article><div class="symbol">⌘</div><h2 data-en="Find a match">Testez votre offre</h2><p data-en="Paste a job description to find the most relevant projects. Matching runs locally using keywords.">Collez une offre pour retrouver les projets les plus pertinents par mots-clés, directement dans votre navigateur.</p><button class="ghost" id="match"><span data-en="Match skills">Comparer les compétences</span> ↗</button></article></div></section>
-<div class="wrap"><section class="sec bio" id="about"><div><span class="mono kicker" data-en="03 / Experience">03 / Parcours</span><h2 data-en="From the warehouse to the database.">Du stock à la base de données.</h2>
-<p data-en="At Rentrée Discount, I picked orders. At IT World, I worked on the website where customers place them. Seeing both sides made me curious about the data behind each product.">Chez Rentrée Discount, je préparais les commandes. Chez IT World, j’ai développé le site sur lequel les clients passent les leurs. Ces deux expériences m’ont amené à m’intéresser aux données derrière chaque produit.</p><figure class="pic">
-<svg viewBox="0 0 540 500" role="img" aria-label="Fodé Koné">
-<defs><clipPath id="arc"><path d="M36 469V262a234 234 0 0 1 468 0v207Z"/></clipPath>
-<clipPath id="person"><path d="M4 380L12 354L24 319Q35 285 64 270L108 246L156 234L173 222L179 207L179 201L166 181Q154 182 157 150L160 143L151 112Q144 76 164 56Q172 41 188 38L198 33L211 34L225 29L235 32L238 30L251 41L256 42L260 48Q276 53 280 80L284 91L282 101L284 105L278 131L284 141Q292 171 277 174L268 196L268 202L278 213L286 229L336 244L380 264Q405 278 421 314L442 380Z"/></clipPath>
-<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#ffffff" opacity=".38"/></pattern></defs>
-<g clip-path="url(#arc)"><rect width="540" height="500" fill="#2147f4"/><rect width="540" height="500" fill="url(#dots)"/>
-<g fill="none" stroke="#fff" opacity=".48" transform="rotate(-27 270 250)">@@ELLIPSES@@</g>
-<g transform="translate(7 28) scale(1.165)"><image href="@@PORTRAIT@@" width="450" height="380" clip-path="url(#person)" style="filter:grayscale(1) contrast(1.18) brightness(1.13)"/></g></g>
-</svg></figure></div>
-<div class="timeline"><article><span class="dates" data-en="April — June 2026 / Colomiers">Avril — Juin 2026 / Colomiers</span><h3 data-en="Web development internship · IT World">Stage de développement web · IT World</h3><p data-en="Ten weeks building an online store in PHP and MySQL. Product imports via Icecat, description generation via Groq and deployment on Linux and Apache.">Dix semaines pour développer une boutique en PHP et MySQL. Import du catalogue via Icecat, génération de descriptions avec Groq et déploiement sous Linux et Apache.</p></article>
-<article><span class="dates" data-en="Summers 2025 and 2026">Étés 2025 et 2026</span><h3 data-en="Warehouse operations · Rentrée Discount">Logistique · Rentrée Discount</h3><p data-en="Goods receipt, storage, order picking and packing.">Réception, mise en stock, préparation et conditionnement de commandes.</p></article>
-<article><span class="dates" data-en="2023 — Present / IUT de Toulouse">2023 — Aujourd’hui / IUT de Toulouse</span><h3 data-en="Computer science · BUT">BUT Informatique</h3><p data-en="Data management track. DUT obtained in 2026. Coursework in Java, Oracle and data analysis with Power BI.">Parcours gestion et exploitation des données. DUT obtenu en 2026. Travaux universitaires en Java, Oracle et analyse de données avec Power BI.</p></article></div></section></div></main>
-<footer id="contact" class="dark"><div class="wrap"><div class="sec"><span class="kicker" data-en="04 / Contact · Internship in April 2027">04 / Contact · Stage en avril 2027</span><a class="email" href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a><div class="links"><b>Fodé Koné © 2026</b><a href="https://github.com/fode-kone" target="_blank" rel="noopener">GitHub ↗</a><a class="cv" download="CV_Fode_Kone.pdf" data-en="Résumé (FR) ↓">Télécharger le CV ↓</a><a href="#top" data-en="Back to top ↑">Retour en haut ↑</a></div></div></div></footer>
+<a class="brand" href="index.html" aria-label="Fodé Koné"><svg viewBox="0 0 82 44" width="70" height="38" aria-hidden="true"><path fill="currentColor" d="M1 3h31v9H12v7h16v9H12v14H1ZM34 3h11v15L58 3h13L54 22l16 20H56L45 27v15H34Z"/><circle cx="76" cy="37" r="5" fill="#f35129"/></svg></a>
+<nav id="nav">@@NAV@@</nav>
+<div class="right"><button id="launcher" aria-label="Accès rapide"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg></button>
+<button id="lang">EN</button><button id="recruit" class="recruit"><span data-en="Recruiter">Recruteur</span></button>@@CTA@@<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button></div></header>
+
+<main>@@CONTENT@@</main>
+@@FOOTER@@
+<div class="wrap credits"><b>Fodé Koné · Toulouse</b><div><a href="https://github.com/fode-kone" target="_blank" rel="noopener">GitHub ↗</a><a href="CV_Fode_Kone.pdf" download="CV_Fode_Kone.pdf">CV ↓</a><a href="#top" data-en="Back to top ↑">Haut de page ↑</a></div></div>
 <dialog id="studio" aria-label="Studio 3D"><div class="demohead"><b>FK / Studio 3D</b><button id="leave" aria-label="Quitter le studio">×</button></div>
 <div id="space"></div><div class="tune">
 <label><span data-en="Hue">Teinte</span><input id="hue" type="range" min="0" max="360" value="0"></label>
@@ -53,9 +25,7 @@
 <button class="btn" id="png" data-en="Save PNG ↓">Exporter en PNG ↓</button></div></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="demohead"><b id="heading"></b><div id="options"></div><button id="exit" aria-label="Fermer">×</button></div><div id="panel"></div></dialog>
 
-<script>
-const data=@@APPS@@,photos=@@IMAGES@@,movies=@@VIDEOS@@,pdf="@@CV@@";
-@@SCULPTURE@@
-@@GALLERY@@
-@@INTERFACE@@
-</script></body></html>
+
+<script src="gallery.js?v=@@VERSION@@"></script>
+<script src="sculpture.js?v=@@VERSION@@"></script>
+<script src="interface.js?v=@@VERSION@@"></script></body></html>

@@ -1,6 +1,6 @@
 # Fodé Koné · Data, IA et développement
 
-[Ouvrir le portfolio](https://fode-kone.github.io/) · [Essayer les six applications](https://fode-kone.github.io/#projects) · [Laboratoire](https://fode-kone.github.io/#lab)
+[Ouvrir le portfolio](https://fode-kone.github.io/) · [Essayer les six applications](https://fode-kone.github.io/projets.html) · [Laboratoire](https://fode-kone.github.io/laboratoire.html)
 
 Le portfolio est bilingue. Les cinq vidéos et les démonstrations métier sont en français. Chaque exemple fonctionne sur des données de test ou des simulations. Les modifications apportées dans les démos intégrées durent le temps de la session.
 
@@ -17,7 +17,13 @@ Le portfolio est bilingue. Les cinq vidéos et les démonstrations métier sont 
 
 AeroPredict présente uniquement les résultats agrégés précalculés. Les trajectoires individuelles restent en dehors du dépôt. TicketLens entraîne un classifieur bayésien naïf sur 48 exemples fictifs, avec lissage de Laplace. Ses scores sont illustratifs. Le tri d’offres du mode recruteur utilise séparément des mots-clés explicites.
 
+## Parcours de visite
+
+Depuis [l’accueil](https://fode-kone.github.io/), passer de Toulouse au drive puis à la salle. Ouvrir [Mon histoire](https://fode-kone.github.io/histoire.html) pour découvrir mon parcours ou [Me contacter](https://fode-kone.github.io/contact.html) pour préparer un e-mail. Chaque projet a sa propre étude de cas avec un exemple à tester et les limites à connaître.
+
 ## Expériences interactives
+
+- Dans le carnet de musculation, modifier les trois séries pour comparer deux volumes fictifs. Aucun historique personnel n’est utilisé.
 
 - Dans le Studio 3D, faire pivoter le nuage de 16 320 points, changer de surface, personnaliser la teinte ou enregistrer une image. Le rendu Canvas suit la préférence de réduction des animations.
 - Utiliser Ctrl K ou Cmd K pour rechercher un outil au clavier. Taper / pour les commandes.
@@ -26,6 +32,6 @@ AeroPredict présente uniquement les résultats agrégés précalculés. Les tra
 
 ## Construire et vérifier
 
-Lancer `python build.py` depuis la racine avec Python 3.10 ou plus récent. La génération assemble le HTML, le CSS, les scripts, les cinq aperçus et vidéos, la vue du moteur, le portrait issu du CV vidéo et la version publique du CV. En ligne, les liens du CV pointent vers le PDF du dépôt. Hors connexion, ouvrir directement `index.html` pour utiliser le PDF embarqué.
+Lancer `python build.py` depuis la racine avec Python 3.10 ou plus récent. La génération crée onze pages statiques depuis `views.py`, `template.html` et `components.html`. Le site charge ses médias, ses scripts et le PDF public depuis le dépôt. Conserver toute l’arborescence et utiliser `python -m http.server 8000 --bind 127.0.0.1` pour consulter le site en local.
 
 Lancer `node test.cjs` avec Node.js, Playwright et Chrome. Définir CHROMIUM_PATH si Chrome est installé ailleurs qu’à son emplacement standard sous Windows. Les tests vérifient cinq largeurs, les filtres, les changements de langue, la recherche, la classification et ses corrections, les démos, les vidéos et les fichiers téléchargés.

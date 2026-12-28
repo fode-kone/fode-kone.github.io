@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroPredict · Fodé Koné</title>
+<meta name="description" content="Quand faut-il donner l’alerte ?">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%231c1b19'/%3E%3Cpath d='M13 11h34v10H25v8h17v10H25v15H13Z' fill='white'/%3E%3Ccircle cx='48' cy='49' r='6' fill='%23ff542d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=43e65c7f0e">
+</head>
+<body id="top" data-page="aeropredict">
+<header class="wrap">
+<a class="brand" href="index.html" aria-label="Fodé Koné"><svg viewBox="0 0 82 44" width="70" height="38" aria-hidden="true"><path fill="currentColor" d="M1 3h31v9H12v7h16v9H12v14H1ZM34 3h11v15L58 3h13L54 22l16 20H56L45 27v15H34Z"/><circle cx="76" cy="37" r="5" fill="#f35129"/></svg></a>
+<nav id="nav"><a href="index.html" ><span class="" data-en="Home">Accueil</span></a><a href="histoire.html" ><span class="" data-en="My story">Mon histoire</span></a><a href="projets.html" aria-current="page"><span class="" data-en="Work">Projets</span></a><a href="laboratoire.html" ><span class="" data-en="Lab">Labo</span></a></nav>
+<div class="right"><button id="launcher" aria-label="Accès rapide"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg></button>
+<button id="lang">EN</button><button id="recruit" class="recruit"><span data-en="Recruiter">Recruteur</span></button><a class="primary" href="contact.html"><span class="" data-en="Contact me">Me contacter</span><span aria-hidden="true">↗</span></a><button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button></div></header>
+
+<main><div class="wrap casestudy" data-case="0"><a class="under" href="projets.html"><span class="" data-en="All work">Tous les projets</span><span aria-hidden="true">↖</span></a><div class="caselead"><div><div class="eyebrow" data-en="Personal project / AeroPredict">Projet personnel / AeroPredict</div><h1 class="headline" data-en="When should an alert fire?">Quand faut-il donner l’alerte ?</h1><p class="copy" data-en="A simulated engine may be close to the end of its useful life without an alert. An earlier warning can catch more cases but also raises more false alarms.">Un moteur peut être proche de la fin de sa durée de vie simulée sans déclencher d’alerte. En avancer le déclenchement permet de repérer davantage de cas, mais augmente aussi le nombre de fausses alertes.</p><div class="actions"><button class="primary" data-app="0"><span class="" data-en="Try AeroPredict">Essayer AeroPredict</span> ↗</button><span id="repo"></span></div></div><div class="c0"><button class="art" data-art="0" data-app="0" aria-label="AeroPredict"></button></div></div><div class="reason"><div><div class="eyebrow" data-en="My approach">Mon choix</div><p class="copy" data-en="I separated the warning threshold from the definition of a positive case. Moving from 30 to 40 cycles in validation catches four more engines and adds five false alarms. The error below is measured on a separate test set.">J’ai séparé le seuil d’alerte de la définition des cas à détecter. Sur la validation, passez de 30 à 40 cycles. Quatre moteurs supplémentaires sont repérés et cinq fausses alertes apparaissent. La mesure d’erreur ci-dessous vient du lot de test distinct.</p></div><div id="metric"></div></div><div class="spread"><span id="watch"></span><a class="under" href="ticketlens.html"><span class="" data-en="TicketLens">TicketLens</span><span aria-hidden="true">→</span></a></div></div></main>
+<footer><div class="wrap"><div><div class="eyebrow" data-en="Toulouse · April 2027">Toulouse · Avril 2027</div><h2 class="sub" data-en="Room on your team?">Une place dans votre équipe ?</h2></div><div class="actions"><a class="primary" href="contact.html"><span class="" data-en="Contact me">Me contacter</span><span aria-hidden="true">↗</span></a><a href="mailto:fodek673@gmail.com">fodek673@gmail.com ↗</a></div></div></footer>
+<div class="wrap credits"><b>Fodé Koné · Toulouse</b><div><a href="https://github.com/fode-kone" target="_blank" rel="noopener">GitHub ↗</a><a href="CV_Fode_Kone.pdf" download="CV_Fode_Kone.pdf">CV ↓</a><a href="#top" data-en="Back to top ↑">Haut de page ↑</a></div></div>
+<dialog id="studio" aria-label="Studio 3D"><div class="demohead"><b>FK / Studio 3D</b><button id="leave" aria-label="Quitter le studio">×</button></div>
+<div id="space"></div><div class="tune">
+<label><span data-en="Hue">Teinte</span><input id="hue" type="range" min="0" max="360" value="0"></label>
+<label>Zoom<input id="zoom" type="range" min="50" max="145" value="100"></label>
+<label><span data-en="Speed">Vitesse</span><input id="rate" type="range" min="10" max="300" value="100"></label>
+<button class="btn" id="png" data-en="Save PNG ↓">Exporter en PNG ↓</button></div></dialog>
+<dialog id="modal" aria-labelledby="heading"><div class="demohead"><b id="heading"></b><div id="options"></div><button id="exit" aria-label="Fermer">×</button></div><div id="panel"></div></dialog>
+
+
+<script src="gallery.js?v=43e65c7f0e"></script>
+<script src="sculpture.js?v=43e65c7f0e"></script>
+<script src="interface.js?v=43e65c7f0e"></script></body></html>
